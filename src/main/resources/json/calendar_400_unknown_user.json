@@ -1,0 +1,6 @@
+{
+  "detail": "Unsupported username: unknown_username",
+  "instance": "/api/github/calendar/unknown_username",
+  "status": 404,
+  "title": "Not Found"
+}

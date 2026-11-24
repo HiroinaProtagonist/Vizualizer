@@ -1,0 +1,35 @@
+package com.hiroinaprotagonist.vizualizer;
+
+import java.security.PublicKey;
+import java.time.LocalDate;
+
+public class TestConstants {
+    public static final String KNOWN_USERNAME = "HiroinaProtagonist";
+    public static final String UNKNOWN_USERNAME = "unknown_username";
+    public static final String GITHUB_URL = "https://api.github.com/";
+    public static final String GITHUB_TOKEN = "GITHUB_TOKEN:TOKEN VALUE";
+
+    public static final Long VALUE = 5L;
+
+    //One year range
+    public static final LocalDate NEWEST_DATE = LocalDate.now();
+
+    //Year
+    public static int YEAR = 2026;
+
+    //Month
+    public static int MONTH = 11;
+
+    //Day
+    public static int FIRST_DAY = 1;
+
+    public static final LocalDate MID_DATE = LocalDate
+            .of(NEWEST_DATE.getYear()-1, NEWEST_DATE.getMonth().getValue()-6,
+                     NEWEST_DATE.getDayOfMonth());
+
+    public static final LocalDate OLDEST_DATE = LocalDate
+            .ofYearDay(NEWEST_DATE.getYear()-1, NEWEST_DATE.getDayOfYear());
+
+    public static Long TOTAL_COMMITS = 28L;
+}
+
