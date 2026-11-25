@@ -1,4 +1,8 @@
-src/main/resources/application.yaml
+src/main/resources/application-local.yaml
+src/main/resources/application-test.yaml
+config/application-local.yaml
+config/application-test.yaml
+todo.rtf
 
 HELP.md
 .gradle
