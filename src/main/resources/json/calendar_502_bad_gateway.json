@@ -1,4 +1,5 @@
 {
+  "detail": "Error retrieving commit data from upstream",
   "instance": "/api/github/calendar/HiroinaProtagonist",
   "status": 502,
   "title": "Bad Gateway"

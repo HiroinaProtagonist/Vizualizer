@@ -6,8 +6,8 @@ import java.time.LocalDate;
 public class TestConstants {
     public static final String KNOWN_USERNAME = "HiroinaProtagonist";
     public static final String UNKNOWN_USERNAME = "unknown_username";
-    public static final String GITHUB_URL = "https://api.github.com/";
-    public static final String GITHUB_TOKEN = "GITHUB_TOKEN:TOKEN VALUE";
+    public static final String GITHUB_URL = "https://api.github.com/graphql";
+    public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";
 
     public static final Long VALUE = 5L;
 
@@ -32,4 +32,3 @@ public class TestConstants {
 
     public static Long TOTAL_COMMITS = 28L;
 }
-
