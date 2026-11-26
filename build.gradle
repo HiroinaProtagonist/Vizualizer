@@ -19,7 +19,7 @@ repositories {
 
 ext {
 	lombokVersion = "1.18.46"
-	junitVersion = "4.13.2"
+	junitVersion = "6.0.3"
 }
 
 dependencies {
@@ -30,12 +30,11 @@ dependencies {
 	implementation 'org.springframework.graphql:spring-graphql'
 	implementation 'org.springframework.boot:spring-boot-starter-restclient'
 
-	implementation "org.projectlombok:lombok:${lombokVersion}"
-
 	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
-	annotationProcessor 'org.projectlombok:lombok'
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-cache-test'
@@ -44,10 +43,9 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-restclient-test'
 
 	testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+	testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-	annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitVersion}"
 }
 
 tasks.named('test') {
