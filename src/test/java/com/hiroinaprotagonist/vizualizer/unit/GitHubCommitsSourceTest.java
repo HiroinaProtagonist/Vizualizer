@@ -1,9 +1,8 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubProperties;
-import com.hiroinaprotagonist.vizualizer.config.RestClientConfig;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
-import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubCommitsSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
@@ -23,6 +22,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+// https://claude.ai/chat/26ba3468-5865-466b-80ff-24e8128ea259
 
 @ExtendWith(MockitoExtension.class)
 public class GitHubCommitsSourceTest {
