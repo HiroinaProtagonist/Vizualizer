@@ -31,11 +31,11 @@ class GitHubToD3MapperTest {
         assertEquals(TOTAL_COMMITS, input.totalContributions());
         assertEquals(TOTAL_COMMITS, output.getTotalCommits());
         assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY), input.weeks().get(0).contributionDays().get(0).date());
-        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY), output.getOldest());
-        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY+6), output.getNewest());
+        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY), output.getOldest().getDate());
+        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY+6), output.getNewest().getDate());
 
         assertNotNull(output.getPoints());
-        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY+6), output.getPoints().get(6).getDate());
+        assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY+6), output.getPoints().get(output.getPoints().size()-1).getDate());
         assertEquals(VALUE, output.getPoints().get(0).getValue());
     }
 }

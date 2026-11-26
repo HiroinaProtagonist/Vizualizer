@@ -107,17 +107,9 @@ public class TestData {
                 .mapToLong(ContributionDay::contributionCount)
                 .sum();
 
-        LocalDate oldest = calendar.weeks().stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .map(ContributionDay::date)
-                .min(LocalDate::compareTo)
-                .orElse(null);
+        D3DataPoint oldest = points.get(0);
 
-        LocalDate newest = calendar.weeks().stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .map(ContributionDay::date)
-                .max(LocalDate::compareTo)
-                .orElse(null);
+        D3DataPoint newest = points.get(points.size()-1);
 
 
         return D3Output.builder()

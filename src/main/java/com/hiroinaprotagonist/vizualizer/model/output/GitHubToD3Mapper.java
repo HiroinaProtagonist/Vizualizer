@@ -1,54 +1,31 @@
 package com.hiroinaprotagonist.vizualizer.model.output;
 
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.*;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class GitHubToD3Mapper {
     private static final int WEEKDAYS = 7;
 
     public D3Output toD3(ContributionCalendar input) {
-//        ContributionCalendar input = inputOptional.orElse(null);
+        Objects.requireNonNull(input, "Input must not be null.");
 
-        List<Week>weeks = input.weeks();
-
-        LocalDate oldestDate = weeks.stream()
+        List<D3DataPoint> points = input.weeks().stream()
                 .flatMap(w -> w.contributionDays().stream())
-                .map(ContributionDay::date)
-                .min(LocalDate::compareTo)
-                .orElse(null);
+                .filter(d -> d.date() != null)
+                .map(d -> new D3DataPoint(
+                                Objects.requireNonNullElse(d.contributionCount(), 0L),
+                                d.date()))
+                .sorted(Comparator.comparing(D3DataPoint::getDate)
+                ).toList();
 
-        LocalDate newestDate = weeks.stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .map(ContributionDay::date)
-                .max(LocalDate::compareTo)
-                .orElse(null);
+        D3DataPoint oldest = points.get(0);
+        D3DataPoint newest = points.get(points.size()-1);
 
-        Long highestDayCount = weeks.stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .mapToLong(c -> c.contributionCount())
-                .max()
-                .orElse(0L);
-
-        Long lowestDayCount = weeks.stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .mapToLong(c -> c.contributionCount())
-                .min()
-                .orElse(0L);
-
-        int valueRange = Math.toIntExact(highestDayCount - lowestDayCount);
-
-        List<D3DataPoint> output = weeks.stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .map(d -> {
-                    return new D3DataPoint(d.contributionCount(), d.date());
-                })
-                .toList();
-
-        return new D3Output(output, oldestDate, newestDate,
-                input.totalContributions());
+        return new D3Output(points, oldest, newest, input.totalContributions());
     }
 }

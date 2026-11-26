@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 public class D3Output {
     private List<D3DataPoint> points;
-    private LocalDate oldest;
-    private LocalDate newest;
+    private D3DataPoint oldest;
+    private D3DataPoint newest;
     private Long totalCommits;
 }
