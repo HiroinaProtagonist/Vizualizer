@@ -10,6 +10,9 @@ import java.util.List;
 public final class GitHubRequest {
 
 //    @Builder
+//    public record rateLimit(int cost, int remaining, LocalDate resetAt) {}
+//
+//    @Builder
 //    public record GraphQLEnvelope(Data data){}
 //
 //    @Builder
