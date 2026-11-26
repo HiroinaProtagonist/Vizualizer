@@ -1,2 +1,18 @@
-type Query {
-    data:
+query commits($userName:String!) {
+    rateLimit{
+        cost remaining resetAt
+    }
+  user(login: $userName){
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            contributionCount
+            date
+          }
+        }
+      }
+    }
+  }
+}
