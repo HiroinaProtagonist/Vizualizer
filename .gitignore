@@ -1,13 +1,9 @@
-src/main/resources/application-local.yaml
-src/main/resources/application-test.yaml
 config/application-local.yaml
-config/application-test.yaml
 todo.rtf
 
 HELP.md
 .gradle
 build/
-!gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 
@@ -66,6 +62,9 @@ out/
 *.zip
 *.tar.gz
 *.rar
+
+# Allow gradle-wrapper into git to allow for CI/remotes
+!gradle/wrapper/gradle-wrapper.jar
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
