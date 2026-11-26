@@ -18,9 +18,7 @@ repositories {
 }
 
 ext {
-	mapstructVersion = "1.6.3"
 	lombokVersion = "1.18.46"
-	lombokMapstructBindingVersion = "0.2.0"
 	junitVersion = "4.13.2"
 }
 
@@ -32,8 +30,7 @@ dependencies {
 	implementation 'org.springframework.graphql:spring-graphql'
 	implementation 'org.springframework.boot:spring-boot-starter-restclient'
 
-	implementation "org.mapstruct:mapstruct:${mapstructVersion}",
-			"org.projectlombok:lombok:${lombokVersion}"
+	implementation "org.projectlombok:lombok:${lombokVersion}"
 
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
@@ -46,14 +43,11 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-restclient-test'
 
-	testCompileOnly "org.mapstruct:mapstruct:${mapstructVersion}",
-			"org.projectlombok:lombok:${lombokVersion}"
+	testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
 
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-	annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}",
-			"org.projectlombok:lombok:${lombokVersion}",
-			"org.projectlombok:lombok-mapstruct-binding:${lombokMapstructBindingVersion}"
+	annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 }
 
 tasks.named('test') {
