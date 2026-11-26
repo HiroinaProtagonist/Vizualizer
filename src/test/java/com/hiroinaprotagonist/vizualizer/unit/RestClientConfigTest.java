@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -36,10 +37,9 @@ import static org.springframework.web.client.RestClient.builder;
 //@SpringJUnitConfig(RestClientConfig.class) - combines both below annotations
 //@ExtendWith(SpringExtension.class)
 //@ContextConfiguration(classes={})
+
 @RestClientTest(RestClientConfig.class)
-@TestPropertySource(properties = {
-        "commits.github.url=" + GITHUB_URL + KNOWN_USERNAME,
-        "commits.github.token=" + GITHUB_TOKEN})
+@ActiveProfiles("test")
 public class RestClientConfigTest {
 
     @Autowired
@@ -56,12 +56,12 @@ public class RestClientConfigTest {
     @Test
     void restClientSetupBaseurlHeadersAsExpected() {
 
-        mockServer.expect(requestTo(GITHUB_URL + KNOWN_USERNAME))
+        mockServer.expect(requestTo(GITHUB_URL))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("Authorization", "Bearer " + GITHUB_TOKEN))
                 .andRespond(withSuccess());
 
-        restClient.get().uri(GITHUB_URL+KNOWN_USERNAME)
+        restClient.get().uri(GITHUB_URL)
                 .retrieve()
                 .toBodilessEntity();
         mockServer.verify();
