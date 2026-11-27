@@ -1,10 +1,4 @@
 query commits($userName:String!) {
-    rateLimit {
-        cost
-        remaining
-        resetAt
-    }
-
   user(login: $userName){
     contributionsCollection {
       contributionCalendar {
@@ -19,6 +13,3 @@ query commits($userName:String!) {
     }
   }
 }
-
- an integration test that asserts the request body query contains exactly one query
-  keyword (Section 4), and the functional test against real GitHub (Section 6).
