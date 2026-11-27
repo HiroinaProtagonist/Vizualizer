@@ -10,6 +10,6 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "commits.github")
 @Validated
 public record GitHubUsername(@NotBlank
-                             @Pattern(regexp = "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+                             @Pattern(regexp = Constants.USERNAME_REGEX,
                              message = "Invalid input provided. Valid user input required.")
                              String username) {}
