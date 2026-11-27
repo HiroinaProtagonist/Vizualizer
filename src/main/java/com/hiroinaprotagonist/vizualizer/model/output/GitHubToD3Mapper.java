@@ -23,8 +23,8 @@ public class GitHubToD3Mapper {
                 .sorted(Comparator.comparing(D3DataPoint::getDate)
                 ).toList();
 
-        D3DataPoint oldest = points.get(0);
-        D3DataPoint newest = points.get(points.size()-1);
+        D3DataPoint oldest = points.isEmpty() ? null : points.get(0);
+        D3DataPoint newest = points.isEmpty() ? null : points.get(points.size()-1);
 
         return new D3Output(points, oldest, newest, input.totalContributions());
     }
