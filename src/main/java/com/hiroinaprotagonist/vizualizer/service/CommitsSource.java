@@ -1,4 +1,4 @@
-package com.hiroinaprotagonist.vizualizer.model.input;
+package com.hiroinaprotagonist.vizualizer.service;
 
 import java.util.Optional;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;

@@ -2,7 +2,7 @@ package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubProperties;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubCommitsSource;
+import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;

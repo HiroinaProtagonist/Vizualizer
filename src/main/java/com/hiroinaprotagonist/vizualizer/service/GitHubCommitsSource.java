@@ -1,0 +1,48 @@
+package com.hiroinaprotagonist.vizualizer.service;
+
+import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.graphql.client.HttpSyncGraphQlClient;
+import org.springframework.stereotype.Component;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
+
+import java.util.Map;
+import java.util.Optional;
+
+@Component
+public class GitHubCommitsSource implements CommitsSource {
+
+    private static final String CALENDAR_PATH = "user.contributionsCollection.contributionCalendar";
+    private static final String DOCUMENT_NAME = "github_commits";
+
+    private final HttpSyncGraphQlClient graphQlClient;
+
+    public GitHubCommitsSource(HttpSyncGraphQlClient graphQlClient) {
+        this.graphQlClient = graphQlClient;
+    }
+
+    @Override
+    public Optional<ContributionCalendar> fetch(String username) {
+        Map<String, Object> variables = Map.of("userName", username);
+
+        try {
+            ContributionCalendar calendar = graphQlClient
+                    .documentName(DOCUMENT_NAME)
+                    .variables(variables)
+                    .retrieveSync(CALENDAR_PATH)
+                    .toEntity(ContributionCalendar.class);
+
+            return Optional.ofNullable(calendar);
+
+        } catch (FieldAccessException e) {
+            boolean notFoundForUsername = e.getResponse().getErrors().stream()
+
+                    //TODO verify against actual exception, check for location of type, should be under extensions
+                    //according to docs
+                    .anyMatch(x -> "NOT_FOUND".equals(x.getExtensions().get("type")));
+
+            if (notFoundForUsername) { return Optional.empty(); }
+
+            throw e;
+        }
+    }
+}
