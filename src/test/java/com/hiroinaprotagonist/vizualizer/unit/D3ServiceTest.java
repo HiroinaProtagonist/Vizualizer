@@ -6,13 +6,12 @@ import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubCommitsSource;
+import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.TestPropertySource;
 
 import java.util.Optional;
 
@@ -42,7 +41,7 @@ class D3ServiceTest {
     }
 
     @Test
-    void knownUsernameReturnsAsExpected_positive() throws UnknownUserException {
+    void knownUsernameReturnsAsExpected_positive() {
         //given
         GitHubRequest.ContributionCalendar calendar = getContributionCalendar();
         D3Output expected = getD3Output();
@@ -61,7 +60,7 @@ class D3ServiceTest {
     }
 
     @Test
-    void unknownUsernameThrowsException_negative() throws UnknownUserException {
+    void unknownUsernameThrowsException_negative() {
         //given
         String username = UNKNOWN_USERNAME;
         D3Output expected = getD3Output();
