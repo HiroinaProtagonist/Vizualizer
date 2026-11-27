@@ -8,6 +8,6 @@ server:
 commits:
   github:
     url: https://api.github.com/graphql
-    token: ${GITHUB_TOKEN:github_pat_TestTokenabc357}
-    username: ${GITHUB_USERNAME:HiroinaProtagonist}
+    token: github_pat_TestTokenabc357
+    username: HiroinaProtagonist
 
