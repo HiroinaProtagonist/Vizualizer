@@ -1,6 +1,10 @@
 spring:
   application:
     name: vizualizer
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
 
 server:
   port: 9097
