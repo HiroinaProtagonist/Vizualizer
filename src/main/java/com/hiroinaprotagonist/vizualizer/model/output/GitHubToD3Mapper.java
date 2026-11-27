@@ -9,7 +9,6 @@ import java.util.Objects;
 
 @Component
 public class GitHubToD3Mapper {
-    private static final int WEEKDAYS = 7;
 
     public D3Output toD3(ContributionCalendar input) {
         Objects.requireNonNull(input, "Input must not be null.");
