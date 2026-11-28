@@ -10,9 +10,8 @@ import java.util.Optional;
 
 @Component
 public class GitHubCommitsSource implements CommitsSource {
-
-    private static final String CALENDAR_PATH = "user.contributionsCollection.contributionCalendar";
-    private static final String DOCUMENT_NAME = "github_commits";
+    public static final String GITHUB_DOCUMENT_NAME = "github_commits";
+    public static final String GITHUB_CALENDAR_PATH = "user.contributionsCollection.contributionCalendar";
 
     private final HttpSyncGraphQlClient graphQlClient;
 
@@ -26,9 +25,9 @@ public class GitHubCommitsSource implements CommitsSource {
 
         try {
             ContributionCalendar calendar = graphQlClient
-                    .documentName(DOCUMENT_NAME)
+                    .documentName(GITHUB_DOCUMENT_NAME)
                     .variables(variables)
-                    .retrieveSync(CALENDAR_PATH)
+                    .retrieveSync(GITHUB_CALENDAR_PATH)
                     .toEntity(ContributionCalendar.class);
 
             return Optional.ofNullable(calendar);

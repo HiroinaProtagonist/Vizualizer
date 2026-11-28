@@ -1,15 +1,16 @@
 package com.hiroinaprotagonist.vizualizer;
 
-import java.security.PublicKey;
 import java.time.LocalDate;
 
 public class TestConstants {
     public static final String KNOWN_USERNAME = "HiroinaProtagonist";
-    public static final String UNKNOWN_USERNAME = "unknown_username";
+    public static final String UNKNOWN_USERNAME = "unknown-username";
+    public static final String INVALID_USERNAME = "invalid_;username";
+
     public static final String GITHUB_URL = "https://api.github.com/graphql";
     public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";
 
-    public static final Long VALUE = 5L;
+    public static final Long TOTAL_COMMITS_VALUE = 5L;
 
     //One year range
     public static final LocalDate NEWEST_DATE = LocalDate.now();
@@ -31,4 +32,7 @@ public class TestConstants {
             .ofYearDay(NEWEST_DATE.getYear()-1, NEWEST_DATE.getDayOfYear());
 
     public static Long TOTAL_COMMITS = 28L;
+
+    //GITHUB HEALTH INDICATOR
+    public static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;
 }

@@ -4,7 +4,6 @@ import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.*;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
@@ -36,6 +35,6 @@ class GitHubToD3MapperTest {
 
         assertNotNull(output.getPoints());
         assertEquals(getLocalDate(YEAR, MONTH, FIRST_DAY+6), output.getPoints().get(output.getPoints().size()-1).getDate());
-        assertEquals(VALUE, output.getPoints().get(0).getValue());
+        assertEquals(TOTAL_COMMITS_VALUE, output.getPoints().get(0).getValue());
     }
 }

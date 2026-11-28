@@ -39,13 +39,13 @@ public class TestData {
     }
 
     public static List<ContributionDay> getContributionDays() {
-        return List.of(getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY), VALUE),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+1), VALUE+1),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+2), VALUE+2),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+3), VALUE+3),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+4), VALUE+4),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+5), VALUE+5),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+6), VALUE+6));
+        return List.of(getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY), TOTAL_COMMITS_VALUE),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+1), TOTAL_COMMITS_VALUE +1),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+2), TOTAL_COMMITS_VALUE +2),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+3), TOTAL_COMMITS_VALUE +3),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+4), TOTAL_COMMITS_VALUE +4),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+5), TOTAL_COMMITS_VALUE +5),
+                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+6), TOTAL_COMMITS_VALUE +6));
     }
     
     //TODO make this functional and dependent on a range to simplify new getWeeks function
