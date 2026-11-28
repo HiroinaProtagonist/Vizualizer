@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public class TestConstants {
     public static final String KNOWN_USERNAME = "HiroinaProtagonist";
     public static final String UNKNOWN_USERNAME = "unknown-username";
-    public static final String INVALID_USERNAME = "invalid_;username";
+    public static final String INVALID_USERNAME = "invalid_username";
 
     public static final String GITHUB_URL = "https://api.github.com/graphql";
     public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";

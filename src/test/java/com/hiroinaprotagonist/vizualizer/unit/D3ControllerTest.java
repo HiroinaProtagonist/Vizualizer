@@ -41,12 +41,14 @@ public class D3ControllerTest {
     @MockitoBean
     private D3Service service;
 
+    private static final String JSON_CALENDAR_200_JSON = "json/calendar_200.json";
+
     @Test
     void getCalendar_Success_KnownUser() throws IOException, UnknownUserException {
         //given
-        String filepath = "json/calendar_200.json";
+
         String username = KNOWN_USERNAME;
-        D3Output expected = processJsonFile(filepath, D3Output.class);
+        D3Output expected = processJsonFile(JSON_CALENDAR_200_JSON, D3Output.class);
 
         //when
         when(service.getCalendarOutput(username)).thenReturn(expected);
@@ -58,12 +60,30 @@ public class D3ControllerTest {
                 .hasStatus(HttpStatus.OK)
                 .hasContentType(String.valueOf(MediaType.APPLICATION_JSON))
                 .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource(filepath));
+                .isStrictlyEqualTo(new ClassPathResource(JSON_CALENDAR_200_JSON));
 
         verify(service).getCalendarOutput(KNOWN_USERNAME);
     }
 
-    //TODO check actual behavior against this
+    //TODO Frontend should block any data that is invalid or unknown username
+    @Test
+    void getCalendar_invalidUser_ResolvesToUnknownUser_SemicolonInInput() {
+        //given
+        String username = INVALID_USERNAME + ";included";
+
+        //when
+        when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
+
+        //then
+        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_invalid_user_with_semicolon.json"));
+
+        verifyNoInteractions(service);
+    }
+
     @Test
     void getCalendar_invalidUser() {
         //given
