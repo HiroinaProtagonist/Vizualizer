@@ -5,9 +5,27 @@ spring:
 server:
   port: 9097
 
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include:
+            - livenessState
+        readiness:
+          include:
+            - readinessState
+        github:
+          include:
+            - gitHub
+          show-details: when-authorized
+      cache:
+        time-to-live: 30s
+
 commits:
   github:
     url: https://api.github.com/graphql
     token: github_pat_TestTokenabc357
     username: HiroinaProtagonist
-
