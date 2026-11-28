@@ -21,12 +21,14 @@ public class ApiExceptionHandler {
     public static final String NO_RESOURCE_FOUND
             = "No resource found for requested path";
 
+    //404
     @ExceptionHandler(NoResourceFoundException.class)
     ProblemDetail noRouteException(NoResourceFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
                 NO_RESOURCE_FOUND);
     }
 
+    //400, regex failures
     @ExceptionHandler(HandlerMethodValidationException.class)
     ProblemDetail invalidUsernameFormat(HandlerMethodValidationException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
