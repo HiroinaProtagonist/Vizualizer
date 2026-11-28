@@ -16,12 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/github")
 @RequiredArgsConstructor
 public class D3Controller {
+    public final static String USERNAME_REGEX =
+            "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$";
     private final D3Service d3Service;
 
     @GetMapping("/calendar/{username}")
     public ResponseEntity<D3Output> calendar(
             @PathVariable
-            @Pattern(regexp = Constants.USERNAME_REGEX)  String username)
+            @Pattern(regexp = USERNAME_REGEX)  String username)
             throws UnknownUserException {
         D3Output d3Output = d3Service.getCalendarOutput(username);
         return ResponseEntity.ok(d3Output);
