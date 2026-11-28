@@ -6,8 +6,6 @@ import org.hibernate.validator.constraints.URL;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-import static com.hiroinaprotagonist.vizualizer.config.RestClientConfig.TOKEN_REGEX;
-
 @ConfigurationProperties(prefix = "commits.github")
 @Validated
 public record GitHubProperties(
@@ -16,4 +14,7 @@ public record GitHubProperties(
         @NotBlank
         @Pattern(regexp = TOKEN_REGEX,
                 message = "Invalid input provided. Valid auth input required.")
-        String token){}
+        String token){
+
+        public final static String TOKEN_REGEX = "^(github_pat_|ghp_)[A-Za-z0-9_]+$";
+}

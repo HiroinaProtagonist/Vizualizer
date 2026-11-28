@@ -1,6 +1,5 @@
 package com.hiroinaprotagonist.vizualizer.controller;
 
-import com.hiroinaprotagonist.vizualizer.config.Constants;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
@@ -12,12 +11,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import static com.hiroinaprotagonist.vizualizer.config.GitHubUsername.USERNAME_REGEX;
+
 @RestController
 @RequestMapping("/api/github")
 @RequiredArgsConstructor
 public class D3Controller {
-    public final static String USERNAME_REGEX =
-            "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$";
+
     private final D3Service d3Service;
 
     @GetMapping("/calendar/{username}")

@@ -9,8 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-import static com.hiroinaprotagonist.vizualizer.config.Constants.*;
-
 @Slf4j
 @Component
 @RequiredArgsConstructor
