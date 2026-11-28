@@ -8,13 +8,24 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @Slf4j
 @RestControllerAdvice
 public class ApiExceptionHandler {
-    public static final String UNSUPPORTED_GITHUB_USERNAME_PROVIDED = "Unsupported GitHub username provided";
-    public static final String INVALID_FORMAT_PROVIDED_FOR_USERNAME = "Invalid format provided for username";
+    public static final String UNSUPPORTED_GITHUB_USERNAME_PROVIDED
+            = "Unsupported GitHub username provided";
+    public static final String INVALID_FORMAT_PROVIDED_FOR_USERNAME
+            = "Invalid format provided for username";
+
+    public static final String NO_RESOURCE_FOUND
+            = "No resource found for requested path";
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ProblemDetail noRouteException(NoResourceFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                NO_RESOURCE_FOUND);
+    }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     ProblemDetail invalidUsernameFormat(HandlerMethodValidationException e) {

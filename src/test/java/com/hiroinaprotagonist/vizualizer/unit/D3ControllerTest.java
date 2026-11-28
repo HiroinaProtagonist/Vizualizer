@@ -32,6 +32,7 @@ import static org.mockito.Mockito.*;
 @SpringJUnitConfig(initializers = ConfigDataApplicationContextInitializer.class)
 public class D3ControllerTest {
 
+    public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
     @Autowired
     private MockMvcTester mock;
 
@@ -53,33 +54,68 @@ public class D3ControllerTest {
         //when
         when(service.getCalendarOutput(username)).thenReturn(expected);
         MockMvcTester.MockMvcRequestBuilder
-                output = mock.get().uri("/api/github/calendar/{username}", username);
+                output = mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username);
 
         //then
         assertThat(output)
                 .hasStatus(HttpStatus.OK)
-                .hasContentType(String.valueOf(MediaType.APPLICATION_JSON))
-                .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource(JSON_CALENDAR_200_JSON));
+                .hasContentType(MediaType.APPLICATION_JSON)
+                .bodyJson().isStrictlyEqualTo(new ClassPathResource(JSON_CALENDAR_200_JSON));
 
         verify(service).getCalendarOutput(KNOWN_USERNAME);
+    }
+
+    @Test
+    void getCalendar_Success_KnownUser_SemicolonInInput() throws IOException, UnknownUserException {
+        //given
+        String username = KNOWN_USERNAME_SEMICOLON;
+
+        //when
+        MockMvcTester.MockMvcRequestBuilder
+                output = mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username);
+
+        //then
+        assertThat(output)
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(String.valueOf(MediaType.APPLICATION_PROBLEM_JSON))
+                .bodyJson().isStrictlyEqualTo(new ClassPathResource("json/calendar_400_valid_user_with_semicolon.json"));
+
+        verifyNoInteractions(service);
     }
 
     //TODO Frontend should block any data that is invalid or unknown username
     @Test
     void getCalendar_invalidUser_ResolvesToUnknownUser_SemicolonInInput() {
         //given
-        String username = INVALID_USERNAME + ";included";
+        String username = INVALID_USERNAME_SEMICOLON;
 
         //when
         when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_invalid_user_with_semicolon.json"));
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void getCalendar_invalidUser_ResolvesToUnknownUser_CodedSemicolonInInput() {
+        //given
+        String username = INVALID_USERNAME_CODED_SEMICOLON;
+
+        //when
+        when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
+
+        //then
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_invalid_user_with_coded_semicolon.json"));
 
         verifyNoInteractions(service);
     }
@@ -93,7 +129,7 @@ public class D3ControllerTest {
         when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
@@ -111,11 +147,27 @@ public class D3ControllerTest {
         when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .isStrictlyEqualTo(new ClassPathResource("json/calendar_404_unknown_user.json"));
+    }
+
+    @Test
+    void getCalendar_invalidPath() {
+        //given
+        String username = INVALID_PATH;
+
+        //when
+
+
+        //then
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().isStrictlyEqualTo("json/calendar_404_no_resource_found.json");
+
     }
 
     @Test
@@ -127,7 +179,7 @@ public class D3ControllerTest {
         when(service.getCalendarOutput(anyString())).thenThrow(new IllegalArgumentException());
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
@@ -144,7 +196,7 @@ public class D3ControllerTest {
                 .thenThrow(new GraphQlClientException("message", null, mock(GraphQlRequest.class)));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
@@ -161,7 +213,7 @@ public class D3ControllerTest {
                 .thenThrow(new RestClientException("Rest client exception encountered"));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
@@ -178,7 +230,7 @@ public class D3ControllerTest {
                 .thenThrow(new ResourceAccessException("Unable to access resource"));
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(mock.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()

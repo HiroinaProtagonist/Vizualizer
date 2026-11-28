@@ -1,6 +1,6 @@
 {
   "detail": "Invalid format provided for username",
-  "instance": "/api/github/calendar/invalid_;username",
+  "instance": "/api/github/calendar/invalid_username",
   "status": 400,
   "title": "Bad Request"
 }

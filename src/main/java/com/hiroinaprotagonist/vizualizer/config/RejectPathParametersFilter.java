@@ -1,0 +1,45 @@
+package com.hiroinaprotagonist.vizualizer.config;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.net.URI;
+
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.INVALID_FORMAT_PROVIDED_FOR_USERNAME;
+
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
+@RequiredArgsConstructor
+public class RejectPathParametersFilter extends OncePerRequestFilter {
+    private final ObjectMapper objectMapper;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+                                    FilterChain chain) throws ServletException, IOException {
+        if (req.getRequestURI().indexOf(';') >= 0) {
+            ProblemDetail problemDetail = ProblemDetail
+                    .forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                            INVALID_FORMAT_PROVIDED_FOR_USERNAME);
+            problemDetail.setInstance(URI.create(req.getRequestURI()));
+
+            res.setStatus(HttpStatus.BAD_REQUEST.value());
+            res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+            objectMapper.writeValue(res.getOutputStream(), problemDetail);
+            return;
+        }
+
+        chain.doFilter(req, res);
+    }
+}

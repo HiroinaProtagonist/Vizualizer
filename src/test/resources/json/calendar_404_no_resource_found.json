@@ -1,0 +1,6 @@
+{
+  "detail": "No resource found for requested path",
+  "instance": "/api/github/calendar/invalid/path",
+  "status": 404,
+  "title": "Not Found"
+}
