@@ -1,4 +1,5 @@
 {
+  "detail": "Invalid request",
   "instance": "/api/github/calendar/HiroinaProtagonist",
   "status": 400,
   "title": "Bad Request"

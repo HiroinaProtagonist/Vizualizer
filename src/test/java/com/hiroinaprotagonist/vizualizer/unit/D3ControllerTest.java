@@ -4,26 +4,29 @@ import com.hiroinaprotagonist.vizualizer.controller.D3Controller;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
-import graphql.GraphQLException;
-import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.graphql.GraphQlRequest;
+import org.springframework.graphql.client.GraphQlClientException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.KNOWN_USERNAME;
-import static com.hiroinaprotagonist.vizualizer.TestConstants.UNKNOWN_USERNAME;
+import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @WebMvcTest(D3Controller.class)
 @SpringJUnitConfig(initializers = ConfigDataApplicationContextInitializer.class)
@@ -39,25 +42,48 @@ public class D3ControllerTest {
     private D3Service service;
 
     @Test
-    void getCalendar_Success_KnownUsername() throws IOException, UnknownUserException {
+    void getCalendar_Success_KnownUser() throws IOException, UnknownUserException {
         //given
         String filepath = "json/calendar_200.json";
-        String username = UNKNOWN_USERNAME;
+        String username = KNOWN_USERNAME;
         D3Output expected = processJsonFile(filepath, D3Output.class);
 
         //when
         when(service.getCalendarOutput(username)).thenReturn(expected);
+        MockMvcTester.MockMvcRequestBuilder
+                output = mock.get().uri("/api/github/calendar/{username}", username);
 
         //then
-        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+        assertThat(output)
                 .hasStatus(HttpStatus.OK)
                 .hasContentType(String.valueOf(MediaType.APPLICATION_JSON))
                 .bodyJson()
                 .isStrictlyEqualTo(new ClassPathResource(filepath));
+
+        verify(service).getCalendarOutput(KNOWN_USERNAME);
+    }
+
+    //TODO check actual behavior against this
+    @Test
+    void getCalendar_invalidUser() {
+        //given
+        String username = INVALID_USERNAME;
+
+        //when
+        when(service.getCalendarOutput(anyString())).thenThrow(new UnknownUserException(username));
+
+        //then
+        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_invalid_user.json"));
+
+        verifyNoInteractions(service);
     }
 
     @Test
-    void getCalendar_wrongUsername() throws UnknownUserException {
+    void getCalendar_unknownUser() {
         //given
         String username = UNKNOWN_USERNAME;
 
@@ -67,13 +93,13 @@ public class D3ControllerTest {
         //then
         assertThat(mock.get().uri("/api/github/calendar/{username}", username))
                 .hasStatus(HttpStatus.NOT_FOUND)
-                .hasContentType(String.valueOf(MediaType.parse("application/problem+json")))
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_unknown_user.json"));
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_404_unknown_user.json"));
     }
 
     @Test
-    void getCalendar_illegalArgument() throws UnknownUserException {
+    void getCalendar_badRequest_illegalArgument() {
         //given
         String username = KNOWN_USERNAME;
 
@@ -83,23 +109,58 @@ public class D3ControllerTest {
         //then
         assertThat(mock.get().uri("/api/github/calendar/{username}", username))
                 .hasStatus(HttpStatus.BAD_REQUEST)
-                .hasContentType(String.valueOf(MediaType.parse("application/problem+json")))
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .isStrictlyEqualTo(new ClassPathResource("json/calendar_400_bad_request.json"));
     }
 
     @Test
-    void getCalendar_upstreamError() throws UnknownUserException {
+    void getCalendar_upstreamError_graphQlClientException() {
         //given
         String username = KNOWN_USERNAME;
 
         //when
-        when(service.getCalendarOutput(anyString())).thenThrow(new GraphQLException());
+        when(service.getCalendarOutput(anyString()))
+                .thenThrow(new GraphQlClientException("message", null, mock(GraphQlRequest.class)));
 
         //then
         assertThat(mock.get().uri("/api/github/calendar/{username}", username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
-                .hasContentType(String.valueOf(MediaType.parse("application/problem+json")))
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
+    }
+
+    @Test
+    void getCalendar_upstreamError_restClientException() {
+        //given
+        String username = KNOWN_USERNAME;
+
+        //when
+        when(service.getCalendarOutput(anyString()))
+                .thenThrow(new RestClientException("Rest client exception encountered"));
+
+        //then
+        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
+    }
+
+    @Test
+    void getCalendar_upstreamError_ResourceAccessException() {
+        //given
+        String username = KNOWN_USERNAME;
+
+        //when
+        when(service.getCalendarOutput(anyString()))
+                .thenThrow(new ResourceAccessException("Unable to access resource"));
+
+        //then
+        assertThat(mock.get().uri("/api/github/calendar/{username}", username))
+                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
     }

@@ -2,7 +2,6 @@ package com.hiroinaprotagonist.vizualizer.service;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubUsername;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
-import com.hiroinaprotagonist.vizualizer.model.input.CommitsSource;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import lombok.RequiredArgsConstructor;
@@ -17,11 +16,13 @@ public class D3Service {
     private final GitHubToD3Mapper mapper;
     private final GitHubUsername props;
 
-    public D3Output getCalendarOutput(String username) throws UnknownUserException {
-        if(!(username.equals(props.username()))) {
+    public D3Output getCalendarOutput(String username) {
+        if(!(username.equalsIgnoreCase(props.username()))) {
             throw new UnknownUserException(username);
         }
 
-        return source.fetch(username).map(mapper::toD3).orElse(null);
+        return source.fetch(username)
+                .map(mapper::toD3)
+                .orElseThrow(() -> new UnknownUserException(username));
     }
 }
