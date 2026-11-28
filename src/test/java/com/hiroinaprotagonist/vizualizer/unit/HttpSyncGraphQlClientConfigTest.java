@@ -20,14 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @ActiveProfiles("test")
 public class HttpSyncGraphQlClientConfigTest {
 
-    @Mock
-    private RestClient restClient;
+//    @Mock
+//    private RestClient restClient;
 
     @Autowired
     private HttpSyncGraphQlClientConfig graphQlClientConfig;
 
-    @Autowired
-    private MockRestServiceServer mockServer;
+//    @Autowired
+//    private MockRestServiceServer mockServer;
 
     @Test
     void GraphQLClientHasBasicSetup() {

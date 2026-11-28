@@ -28,11 +28,11 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 @ExtendWith(MockitoExtension.class)
 public class GitHubCommitsSourceTest {
 
-    @Mock
-    private GitHubProperties props;
-
-    @Mock
-    private RestClient restClient;
+//    @Mock
+//    private GitHubProperties props;
+//
+//    @Mock
+//    private RestClient restClient;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private HttpSyncGraphQlClient graphQlClient;
