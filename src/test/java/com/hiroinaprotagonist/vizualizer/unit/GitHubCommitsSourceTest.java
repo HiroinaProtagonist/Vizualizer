@@ -9,16 +9,21 @@ import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.graphql.client.HttpSyncGraphQlClient;
+import org.springframework.graphql.client.*;
 import org.springframework.web.client.RestClient;
 
+import java.util.Map;
 import java.util.Optional;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.KNOWN_USERNAME;
+import static com.hiroinaprotagonist.vizualizer.TestConstants.UNKNOWN_USERNAME;
 import static com.hiroinaprotagonist.vizualizer.TestData.getContributionCalendar;
+import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.GITHUB_CALENDAR_PATH;
+import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.GITHUB_DOCUMENT_NAME;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -46,14 +51,11 @@ public class GitHubCommitsSourceTest {
         Optional<GitHubRequest.ContributionCalendar> calendar =
                 Optional.of(getContributionCalendar());
 
-        Long totalCommits = calendar.get().weeks().stream()
-                .flatMap(w -> w.contributionDays().stream())
-                        .mapToLong(GitHubRequest.ContributionDay::contributionCount)
-                                .sum();
+        Long totalCommits = calendar.get().totalContributions();
 
-        when(graphQlClient.documentName(anyString())
-                        .variables(any())
-                        .retrieveSync(anyString())
+        when(graphQlClient.documentName(GITHUB_DOCUMENT_NAME)
+                        .variables(Map.of("userName", KNOWN_USERNAME))
+                        .retrieveSync(GITHUB_CALENDAR_PATH)
                         .toEntity(GitHubRequest.ContributionCalendar.class))
                 .thenReturn(getContributionCalendar());
 
@@ -67,12 +69,35 @@ public class GitHubCommitsSourceTest {
                 () -> assertEquals(response.get().weeks().get(0).contributionDays().get(0).date(),
                         calendar.get().weeks().get(0).contributionDays().get(0).date()),
                 () -> assertEquals(response.get().weeks().get(0).contributionDays().get(0).contributionCount(),
-                        calendar.get().weeks().get(0).contributionDays().get(0).contributionCount())
+                        calendar.get().weeks().get(0).contributionDays().get(0).contributionCount()),
+                () -> assertEquals(totalCommits, calendar.get().totalContributions())
         );
     }
 
     @Test
     void returnUnsuccessfulForUnknownUsername() {
+        //given
+        Optional<GitHubRequest.ContributionCalendar> calendar =
+                Optional.of(getContributionCalendar());
 
+        Long totalCommits = calendar.get().weeks().stream()
+                .flatMap(w -> w.contributionDays().stream())
+                .mapToLong(GitHubRequest.ContributionDay::contributionCount)
+                .sum();
+
+        FieldAccessException fieldAccessException = new FieldAccessException(
+                mock(ClientGraphQlRequest.class),
+                mock(ClientGraphQlResponse.class),
+                mock(ClientResponseField.class));
+
+        //when
+         when(graphQlClient.documentName(GITHUB_DOCUMENT_NAME)
+                        .variables(Map.of("userName", UNKNOWN_USERNAME))
+                        .retrieveSync(GITHUB_CALENDAR_PATH)
+                        .toEntity(GitHubRequest.ContributionCalendar.class))
+                .thenThrow(fieldAccessException);
+
+         //then
+        assertThrows(fieldAccessException.getClass(), () -> source.fetch(UNKNOWN_USERNAME));
     }
 }

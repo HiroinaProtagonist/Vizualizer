@@ -9,14 +9,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
-import org.springframework.graphql.client.HttpSyncGraphQlClient;
+import org.springframework.graphql.GraphQlRequest;
+import org.springframework.graphql.client.*;
 import org.springframework.web.client.ResourceAccessException;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.GITHUB_URL;
 import static com.hiroinaprotagonist.vizualizer.TestConstants.RATE_LIMIT_SUCCESSFUL_TEST_VALUE;
 import static com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -42,8 +42,6 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertEquals(Status.UP, health.getStatus());
-
         assertThat(health.getStatus().equals(Status.UP)).isEqualTo(true);
         assertThat(health.getDetails())
                 .containsEntry(RATE_LIMIT_REMAINING_PATH, RATE_LIMIT_SUCCESSFUL_TEST_VALUE);
@@ -61,15 +59,13 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertEquals(Status.UNKNOWN, health.getStatus());
-
         assertThat(health.getStatus().equals(Status.UNKNOWN)).isEqualTo(true);
         assertThat(health.getDetails())
-                .containsEntry("reason", RATE_LIMIT_MISSING);
+                .containsEntry(REASON, RATE_LIMIT_MISSING);
     }
 
     @Test
-    void down_WhenUpstreamError_NoMessageLeak() {
+    void down_WhenUpstreamError_NoMessageLeak_ResourceAccessException() {
         //given
         when(client.documentName(RATE_LIMIT_DOCUMENT_NAME)
                 .retrieveSync(RATE_LIMIT_REMAINING_PATH)
@@ -81,11 +77,30 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertEquals(Status.DOWN, health.getStatus());
-
         assertThat(health.getStatus().equals(Status.DOWN)).isEqualTo(true);
         assertThat(health.getDetails())
-                .containsEntry("reason", ResourceAccessException.class.getSimpleName())
+                .containsEntry(REASON, ResourceAccessException.class.getSimpleName())
+                .doesNotContainValue(GITHUB_URL + " timed out");
+
+    }
+
+    @Test
+    void down_WhenUpstreamError_NoMessageLeak_GraphQlTransportException() {
+        //given
+        when(client.documentName(RATE_LIMIT_DOCUMENT_NAME)
+                .retrieveSync(RATE_LIMIT_REMAINING_PATH)
+                .toEntity(Integer.class))
+                .thenThrow(new GraphQlTransportException(
+                        "Revoked token", null, mock(GraphQlRequest.class)));
+
+        //when
+        Health health = indicator.health();
+
+        //then
+        assertNotNull(health);
+        assertThat(health.getStatus().equals(Status.DOWN)).isEqualTo(true);
+        assertThat(health.getDetails())
+                .containsEntry(REASON, GraphQlTransportException.class.getSimpleName())
                 .doesNotContainValue(GITHUB_URL + " timed out");
 
     }
