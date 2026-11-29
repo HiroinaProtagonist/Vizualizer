@@ -61,6 +61,13 @@ public class TestData {
                 .weeks(List.of(getWeek(), getWeek(), getWeek(), getWeek()))
                 .build();
     }
+
+    public static ContributionCalendar getContributionCalendarNullWeeks() {
+        return ContributionCalendar.builder()
+                .totalContributions(TOTAL_COMMITS)
+                .weeks(null)
+                .build();
+    }
     
 //    public static ContributionsCollection getContributionsCollection() {
 //        return ContributionsCollection.builder()

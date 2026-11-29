@@ -33,13 +33,15 @@ public class GitHubCommitsSource implements CommitsSource {
             return Optional.ofNullable(calendar);
 
         } catch (FieldAccessException e) {
-            boolean notFoundForUsername = e.getResponse().getErrors().stream()
+            //TODO verify against actual exception, check for location of type, should be under extensions
+            //according to docs
 
-                    //TODO verify against actual exception, check for location of type, should be under extensions
-                    //according to docs
+            boolean notFoundForUsername = e.getResponse().getErrors().stream()
                     .anyMatch(x -> "NOT_FOUND".equals(x.getExtensions().get("type")));
 
-            if (notFoundForUsername) { return Optional.empty(); }
+            if (notFoundForUsername) {
+                return Optional.empty();
+            }
 
             throw e;
         }
