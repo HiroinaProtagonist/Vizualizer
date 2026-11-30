@@ -1,0 +1,6 @@
+{
+  "detail": "Invalid format provided for username",
+  "instance": "/api/github/calendar/unknown-username%3Bincluded",
+  "status": 400,
+  "title": "Bad Request"
+}

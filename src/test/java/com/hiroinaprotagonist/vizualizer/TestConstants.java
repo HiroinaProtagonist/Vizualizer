@@ -7,6 +7,7 @@ public class TestConstants {
     public static final String KNOWN_USERNAME_SEMICOLON = "HiroinaProtagonist;included";
     public static final String UNKNOWN_USERNAME = "unknown-username";
     public static final String UNKNOWN_USERNAME_SEMICOLON = "unknown-username;included";
+    public static final String UNKNOWN_USERNAME_CODED_SEMICOLON = "unknown-username%3Bincluded";
     public static final String INVALID_USERNAME = "invalid_username";
     public static final String INVALID_USERNAME_SEMICOLON = "invalid_username;included";
     public static final String INVALID_USERNAME_CODED_SEMICOLON = "invalid_username%3Bincluded";

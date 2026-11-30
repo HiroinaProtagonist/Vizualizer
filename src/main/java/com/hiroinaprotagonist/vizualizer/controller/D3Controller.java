@@ -1,6 +1,5 @@
 package com.hiroinaprotagonist.vizualizer.controller;
 
-import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
 import jakarta.validation.constraints.Pattern;
@@ -23,8 +22,7 @@ public class D3Controller {
     @GetMapping("/calendar/{username}")
     public ResponseEntity<D3Output> calendar(
             @PathVariable
-            @Pattern(regexp = USERNAME_REGEX)  String username)
-            throws UnknownUserException {
+            @Pattern(regexp = USERNAME_REGEX) String username) {
         D3Output d3Output = d3Service.getCalendarOutput(username);
         return ResponseEntity.ok(d3Output);
     }

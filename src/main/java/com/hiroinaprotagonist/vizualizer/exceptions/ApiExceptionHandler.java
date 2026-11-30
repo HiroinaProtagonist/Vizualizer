@@ -20,6 +20,8 @@ public class ApiExceptionHandler {
 
     public static final String NO_RESOURCE_FOUND
             = "No resource found for requested path";
+    public static final String INVALID_REQUEST = "Invalid request";
+    public static final String ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM = "Error retrieving commit data from upstream";
 
     //404
     @ExceptionHandler(NoResourceFoundException.class)
@@ -35,18 +37,13 @@ public class ApiExceptionHandler {
                 INVALID_FORMAT_PROVIDED_FOR_USERNAME);
     }
 
-    //400
-    @ExceptionHandler(IllegalArgumentException.class)
-    ProblemDetail badRequest(IllegalArgumentException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
-    }
-
     //502
     @ExceptionHandler({GraphQlClientException.class, RestClientException.class})
     ProblemDetail upstreamError(Exception e) {
         log.warn("Upstream failure from GitHub API: {}", e.toString());
+
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                "Error retrieving commit data from upstream");
+                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
     }
 
     //404

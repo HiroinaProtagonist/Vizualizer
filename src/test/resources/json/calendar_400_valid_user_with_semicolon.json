@@ -1,5 +1,5 @@
 {
-  "detail": "Invalid format provided for username",
+  "detail": "Rejected for invalid format provided for username",
   "instance": "/api/github/calendar/HiroinaProtagonist;included",
   "status": 400,
   "title": "Bad Request"

@@ -1,4 +1,4 @@
-package com.hiroinaprotagonist.vizualizer.config;
+package com.hiroinaprotagonist.vizualizer.config.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -23,7 +23,11 @@ import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.I
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 public class RejectPathParametersFilter extends OncePerRequestFilter {
+    //see Spring Security firewall
     private final ObjectMapper objectMapper;
+
+    public static final String REJECTED_FOR_INVALID_FORMAT_PROVIDED_FOR_USERNAME
+            = "Rejected for invalid format provided for username";
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
@@ -31,7 +35,7 @@ public class RejectPathParametersFilter extends OncePerRequestFilter {
         if (req.getRequestURI().indexOf(';') >= 0) {
             ProblemDetail problemDetail = ProblemDetail
                     .forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                            INVALID_FORMAT_PROVIDED_FOR_USERNAME);
+                            REJECTED_FOR_INVALID_FORMAT_PROVIDED_FOR_USERNAME);
             problemDetail.setInstance(URI.create(req.getRequestURI()));
 
             res.setStatus(HttpStatus.BAD_REQUEST.value());
