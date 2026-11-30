@@ -6,7 +6,9 @@ import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
@@ -23,6 +25,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,11 +113,10 @@ public class D3ControllerTest {
     @Test
     void getCalendar_invalidUser() {
         //given
-        String username = INVALID_USERNAME;
 
         //when
         //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, INVALID_USERNAME))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
@@ -145,13 +147,10 @@ public class D3ControllerTest {
     @Test
     void getCalendar_invalidPath() {
         //given
-        String username = INVALID_PATH;
-
         //when
 
-
         //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, INVALID_PATH))
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource("json/calendar_404_no_resource_found.json"));
@@ -160,61 +159,41 @@ public class D3ControllerTest {
 
     }
 
-    @Test
-    void getCalendar_upstreamError_graphQlClientException() {
-        //given
-        String username = KNOWN_USERNAME;
-
-        //when
-        when(service.getCalendarOutput(username))
-                .thenThrow(new GraphQlClientException("message", null, mock(GraphQlRequest.class)));
-
-        //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
-
-        verify(service).getCalendarOutput(KNOWN_USERNAME);
+    static Stream<Arguments> getData() {
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of(
+                        KNOWN_USERNAME,
+                        new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
+                        "json/calendar_502_bad_gateway.json"
+                ),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        KNOWN_USERNAME,
+                        new RestClientException("Rest client exception encountered"),
+                        "json/calendar_502_bad_gateway.json"
+                ),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        KNOWN_USERNAME,
+                        new ResourceAccessException("Unable to access resource"),
+                        "json/calendar_502_bad_gateway.json"
+                )
+        );
     }
-
-    @Test
-    void getCalendar_upstreamError_restClientException() {
-        //given
-        String username = KNOWN_USERNAME;
+    @ParameterizedTest
+    @MethodSource("getData")
+    void getCalendar_upstreamError_KnownUsername(String username, Exception e, String jsonTestFilename) {
+        //given username
 
         //when
-        when(service.getCalendarOutput(username))
-                .thenThrow(new RestClientException("Rest client exception encountered"));
+        when(service.getCalendarOutput(username)).thenThrow(e);
 
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
+                .isStrictlyEqualTo(jsonTestFilename);
 
-        verify(service).getCalendarOutput(KNOWN_USERNAME);
-    }
-
-    @Test
-    void getCalendar_upstreamError_ResourceAccessException() {
-        //given
-        String username = KNOWN_USERNAME;
-
-        //when
-        when(service.getCalendarOutput(username))
-                .thenThrow(new ResourceAccessException("Unable to access resource"));
-
-        //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
-
-        verify(service).getCalendarOutput(KNOWN_USERNAME);
+        verify(service).getCalendarOutput(username);
     }
 
     public <T> T processJsonFile(String filepath, Class<T> type ) throws IOException {
