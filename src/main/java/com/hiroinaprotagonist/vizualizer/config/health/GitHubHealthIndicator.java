@@ -28,9 +28,11 @@ public class GitHubHealthIndicator implements HealthIndicator {
                     .retrieveSync(RATE_LIMIT_REMAINING_PATH)
                     .toEntity(Integer.class);
 
-            return Objects.isNull(remaining) ? Health.unknown()
-                    .withDetail(REASON, RATE_LIMIT_MISSING).build()
-                    : Health.up()
+            if(Objects.isNull(remaining)) {
+                return Health.unknown().withDetail(REASON, RATE_LIMIT_MISSING).build();
+            }
+
+            return Health.up()
                     .withDetail(RATE_LIMIT_REMAINING_PATH, remaining).build();
 
         } catch (Exception e) {
