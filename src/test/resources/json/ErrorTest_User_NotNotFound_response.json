@@ -1,0 +1,25 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 1,
+      "remaining": 4995,
+      "resetAt": "2026-12-01T13:16:30Z"
+    },
+    "user": null
+  },
+  "errors": [
+    {
+      "type": "FORBIDDEN",
+      "path": [
+        "user"
+      ],
+      "locations": [
+        {
+          "line": 5,
+          "column": 3
+        }
+      ],
+      "message": "Resource inaccessible - test error for [\"user\"] and not NOT_FOUND"
+    }
+  ]
+}

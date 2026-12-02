@@ -21,7 +21,10 @@ public class ApiExceptionHandler {
     public static final String NO_RESOURCE_FOUND
             = "No resource found for requested path";
     public static final String INVALID_REQUEST = "Invalid request";
-    public static final String ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM = "Error retrieving commit data from upstream";
+    public static final String ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM
+            = "Error retrieving commit data from upstream";
+    public static final String INCORRECT_GRAPHQL_DOCUMENT_REQUESTED
+            = "Incorrect GraphQL document requested";
 
     //404
     @ExceptionHandler(NoResourceFoundException.class)
@@ -51,5 +54,11 @@ public class ApiExceptionHandler {
     ProblemDetail unknownUser(UnknownUserException e) {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    ProblemDetail illegalState(IllegalStateException e) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_GATEWAY, INCORRECT_GRAPHQL_DOCUMENT_REQUESTED);
     }
 }

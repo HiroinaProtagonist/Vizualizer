@@ -9,8 +9,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.graphql.GraphQlRequest;
 import org.springframework.graphql.client.*;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.GITHUB_URL;
@@ -77,7 +79,7 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertThat(health.getStatus().equals(Status.DOWN)).isEqualTo(true);
+        assertThat(health.getStatus()).isEqualTo(Status.DOWN);
         assertThat(health.getDetails())
                 .containsEntry(REASON, ResourceAccessException.class.getSimpleName())
                 .doesNotContainValue(GITHUB_URL + " timed out");
@@ -85,23 +87,27 @@ class GitHubHealthIndicatorTest {
     }
 
     @Test
-    void down_WhenUpstreamError_NoMessageLeak_GraphQlTransportException() {
+    void down_WhenUpstreamError_NoMessageLeak_HttpClientErrorExceptionUnauth() {
         //given
+        HttpClientErrorException.Unauthorized e = mock(HttpClientErrorException.Unauthorized.class);
+
         when(client.documentName(RATE_LIMIT_DOCUMENT_NAME)
                 .retrieveSync(RATE_LIMIT_REMAINING_PATH)
                 .toEntity(Integer.class))
-                .thenThrow(new GraphQlTransportException(
-                        "Revoked token", null, mock(GraphQlRequest.class)));
+                .thenThrow(mock(HttpClientErrorException.Unauthorized.class));
+
+//        e.getMessage().thenReturn("Bad credentials");
 
         //when
         Health health = indicator.health();
 
         //then
         assertNotNull(health);
-        assertThat(health.getStatus().equals(Status.DOWN)).isEqualTo(true);
+        assertThat(health.getStatus()).isEqualTo(Status.DOWN);
         assertThat(health.getDetails())
-                .containsEntry(REASON, GraphQlTransportException.class.getSimpleName())
-                .doesNotContainValue(GITHUB_URL + " timed out");
+                .containsEntry(REASON, HttpClientErrorException
+                        .Unauthorized.class.getSimpleName())
+                .doesNotContainValue(GITHUB_URL + "Bad credentials");
 
     }
 }

@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "message": "Expected NAME, actual: LCURLY (\"{\") at [5, 26]",
+      "locations": [
+        {
+          "line": 5,
+          "column": 26
+        }
+      ]
+    }
+  ]
+}

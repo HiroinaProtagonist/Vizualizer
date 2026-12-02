@@ -23,8 +23,6 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-//Ref: https://claude.ai/chat/bd49a358-e35a-4ef3-b1b0-04d745ad50c6
-
 @ExtendWith(MockitoExtension.class)
 class D3ServiceTest {
     private D3Service service;

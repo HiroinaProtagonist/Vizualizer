@@ -29,7 +29,6 @@ import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @WebMvcTest(D3Controller.class)
@@ -159,19 +158,37 @@ public class D3ControllerTest {
 
     }
 
+    @Test
+    void getCalendar_BadGraphQlDocument_KnownUsername() {
+        //given username
+        String username = KNOWN_USERNAME;
+
+        //when
+        when(service.getCalendarOutput(username)).thenThrow(new IllegalStateException());
+
+        //then
+        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo("json/calendar_502_bad_gateway_incorrectGraphQl.json");
+
+        verify(service).getCalendarOutput(username);
+    }
+
     static Stream<Arguments> getData() {
         return Stream.of(
-                org.junit.jupiter.params.provider.Arguments.of(
+                Arguments.of(
                         KNOWN_USERNAME,
                         new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
                         "json/calendar_502_bad_gateway.json"
                 ),
-                org.junit.jupiter.params.provider.Arguments.of(
+                Arguments.of(
                         KNOWN_USERNAME,
                         new RestClientException("Rest client exception encountered"),
                         "json/calendar_502_bad_gateway.json"
                 ),
-                org.junit.jupiter.params.provider.Arguments.of(
+                Arguments.of(
                         KNOWN_USERNAME,
                         new ResourceAccessException("Unable to access resource"),
                         "json/calendar_502_bad_gateway.json"
@@ -180,7 +197,9 @@ public class D3ControllerTest {
     }
     @ParameterizedTest
     @MethodSource("getData")
-    void getCalendar_upstreamError_KnownUsername(String username, Exception e, String jsonTestFilename) {
+    void getCalendar_upstreamError_KnownUsername(String username,
+                                                 Exception e,
+                                                 String jsonTestFilename) {
         //given username
 
         //when

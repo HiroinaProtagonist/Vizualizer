@@ -1,0 +1,6 @@
+{
+  "detail": "Incorrect GraphQL document requested",
+  "instance": "/api/github/calendar/HiroinaProtagonist",
+  "status": 502,
+  "title": "Bad Gateway"
+}

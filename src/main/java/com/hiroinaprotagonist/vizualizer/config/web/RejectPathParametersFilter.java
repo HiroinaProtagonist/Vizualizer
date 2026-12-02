@@ -17,8 +17,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
 
-import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.INVALID_FORMAT_PROVIDED_FOR_USERNAME;
-
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
