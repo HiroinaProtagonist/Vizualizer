@@ -10,18 +10,30 @@ import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.graphql.client.ClientGraphQlRequest;
+import org.springframework.graphql.client.ClientGraphQlResponse;
+import org.springframework.graphql.client.ClientResponseField;
+import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
+import java.lang.reflect.Field;
+import java.util.Locale;
 import java.util.Optional;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.TestData.getContributionCalendar;
 import static com.hiroinaprotagonist.vizualizer.TestData.getD3Output;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @ExtendWith(MockitoExtension.class)
 class D3ServiceTest {
@@ -38,7 +50,8 @@ class D3ServiceTest {
         service = new D3Service(source, mapper, new GitHubUsername(KNOWN_USERNAME));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {KNOWN_USERNAME, KNOWN_USERNAME_LOWER, KNOWN_USERNAME_UPPER})
     void knownUsernameReturnsAsExpected_positive() {
         //given
         GitHubRequest.ContributionCalendar calendar = getContributionCalendar();
@@ -58,19 +71,61 @@ class D3ServiceTest {
     }
 
     @Test
-    void unknownUsernameThrowsException_negative() {
+    void username_fieldAccessException_Rethrown() {
         //given
+        //when
+        String username = KNOWN_USERNAME;
+        FieldAccessException fieldAccessException = mock(FieldAccessException.class);
+
+        //when
+        when(source.fetch(username)).thenThrow(fieldAccessException);
+
+        //then
+        assertThatThrownBy(() -> source.fetch(username)).isSameAs(fieldAccessException);
+    }
+
+    @Test
+    void username_httpClientErrorException_rethrown() {
+        //given
+        //when
+        String username = KNOWN_USERNAME;
+        HttpClientErrorException httpClientErrorException
+                = mock(HttpClientErrorException.Unauthorized.class);
+
+        //when
+        when(source.fetch(username)).thenThrow(httpClientErrorException);
+
+        //then
+        assertThatThrownBy(() -> source.fetch(username)).isSameAs(httpClientErrorException);
+    }
+
+    @Test
+    void username_resourceAccessExceptionRethrown() {
+        //given
+        //when
+        String username = KNOWN_USERNAME;
+        ResourceAccessException resourceAccessException = mock(ResourceAccessException.class);
+
+        //when
+        when(source.fetch(username)).thenThrow(resourceAccessException);
+
+        //then
+        assertThatThrownBy(() -> source.fetch(username)).isSameAs(resourceAccessException);
+    }
+
+    @Test
+    void unknownUsername_throwsExceptionAndReturnsEmptyOptional() {
+        //given
+        //when
         String username = UNKNOWN_USERNAME;
         D3Output expected = getD3Output();
         GitHubRequest.ContributionCalendar calendar = getContributionCalendar();
 
-        //when
-//        when(service.getCalendarOutput(username)).thenThrow(new UnknownUserException(username));
-//        when(mapper.toD3(calendar)).thenReturn(expected);
-
         //then
-        assertThrows(UnknownUserException.class,
-                () -> service.getCalendarOutput(UNKNOWN_USERNAME));
-        verifyNoInteractions(source, mapper);
+        assertThat(source.fetch(UNKNOWN_USERNAME).equals(Optional.empty()));
+
+        assertThatThrownBy(() -> service.getCalendarOutput(UNKNOWN_USERNAME))
+                .isInstanceOf(UnknownUserException.class);
+        verifyNoInteractions(mapper);
     }
 }

@@ -10,26 +10,12 @@ import java.util.List;
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 
 public class TestData {
-    //util
-    public static LocalDate getLocalDate(int year, int month, int day) {
-        return LocalDate.of(year, month, day);
-    }
 
-    //input
-    public static ContributionDay getContributionDay() {
-        return ContributionDay.builder()
-                .date(NEWEST_DATE)
-                .contributionCount(TOTAL_COMMITS)
-                .build();
+    public static ContributionCalendar getCalendarFromJson() {
+        return DeserializationHelper.load(
+                "/json/GitHubSampleCommits.json",
+                        ContributionCalendar.class);
     }
-
-    public static ContributionDay getContributionDay(Long value) {
-        return ContributionDay.builder()
-                .date(NEWEST_DATE)
-                .contributionCount(value)
-                .build();
-    }
-
 
     public static ContributionDay getContributionDay(LocalDate date, Long totalCommits) {
         return ContributionDay.builder()
@@ -39,13 +25,19 @@ public class TestData {
     }
 
     public static List<ContributionDay> getContributionDays() {
-        return List.of(getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY), TOTAL_COMMITS_VALUE),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+1), TOTAL_COMMITS_VALUE +1),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+2), TOTAL_COMMITS_VALUE +2),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+3), TOTAL_COMMITS_VALUE +3),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+4), TOTAL_COMMITS_VALUE +4),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+5), TOTAL_COMMITS_VALUE +5),
-                getContributionDay(getLocalDate(YEAR, MONTH, FIRST_DAY+6), TOTAL_COMMITS_VALUE +6));
+        return List.of(getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY), BASE_COMMITS_VALUE),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+1),
+                        BASE_COMMITS_VALUE +1),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+2),
+                        BASE_COMMITS_VALUE +2),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+3),
+                        BASE_COMMITS_VALUE +3),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+4),
+                        BASE_COMMITS_VALUE +4),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+5),
+                        BASE_COMMITS_VALUE +5),
+                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+6),
+                        BASE_COMMITS_VALUE +6));
     }
     
     //TODO make this functional and dependent on a range to simplify new getWeeks function
@@ -68,38 +60,6 @@ public class TestData {
                 .weeks(null)
                 .build();
     }
-    
-//    public static ContributionsCollection getContributionsCollection() {
-//        return ContributionsCollection.builder()
-//                .contributionCalendar(getContributionCalendar())
-//                .build();
-//    }
-
-//    public static User getUser() {
-//        return User.builder()
-//                .contributionsCollection(getContributionsCollection())
-//                .build();
-//    }
-//
-//    public static Data getData() {
-//        return Data.builder()
-//                .user(getUser())
-//                .build();
-//    }
-//
-//    public static GraphQLEnvelope getGraphQLEnvelope() {
-//        return GraphQLEnvelope.builder()
-//                .data(getData())
-//                .build();
-//    }
-
-    //output
-    public static D3DataPoint getD3DataPoint(Long value) {
-        return D3DataPoint.builder()
-                .value(value)
-                .date(MID_DATE)
-                .build();
-    }
 
     public static D3Output getD3Output() {
         ContributionCalendar calendar = getContributionCalendar();
@@ -117,7 +77,6 @@ public class TestData {
         D3DataPoint oldest = points.get(0);
 
         D3DataPoint newest = points.get(points.size()-1);
-
 
         return D3Output.builder()
                 .points(points)

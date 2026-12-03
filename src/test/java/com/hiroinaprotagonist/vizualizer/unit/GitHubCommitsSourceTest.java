@@ -13,14 +13,10 @@ import org.springframework.graphql.client.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.KNOWN_USERNAME;
-import static com.hiroinaprotagonist.vizualizer.TestConstants.UNKNOWN_USERNAME;
 import static com.hiroinaprotagonist.vizualizer.TestData.getContributionCalendar;
-import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.GITHUB_CALENDAR_PATH;
-import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.GITHUB_DOCUMENT_NAME;
-import static java.util.stream.Collectors.toMap;
+import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -37,7 +33,7 @@ class GitHubCommitsSourceTest {
 
     private OngoingStubbing<GitHubRequest.ContributionCalendar> fetchGraphQL(String username) {
         return when(graphQlClient.documentName(GITHUB_DOCUMENT_NAME)
-                .variables(Map.of("userName", username))
+                .variables(Map.of(USER_NAME_GRAPHQL_VAR, username))
                 .retrieveSync(GITHUB_CALENDAR_PATH)
                 .toEntity(GitHubRequest.ContributionCalendar.class));
     }
@@ -75,25 +71,11 @@ class GitHubCommitsSourceTest {
 
         FieldAccessException exception = new FieldAccessException(
                 mock(ClientGraphQlRequest.class),
-                response, mock(ClientResponseField.class));
+                response,
+                mock(ClientResponseField.class));
 
         fetchGraphQL(KNOWN_USERNAME).thenThrow(exception);
 
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME)).isSameAs(exception);
-    }
-
-    @Test
-    void fetch_catchesFieldAccessException_UnknownUser() {
-        //given
-        FieldAccessException fieldAccessException = new FieldAccessException(
-                mock(ClientGraphQlRequest.class),
-                mock(ClientGraphQlResponse.class),
-                mock(ClientResponseField.class));
-
-        //when
-         fetchGraphQL(UNKNOWN_USERNAME).thenThrow(fieldAccessException);
-
-         //then
-        assertThatThrownBy(() -> source.fetch(UNKNOWN_USERNAME)).isSameAs(fieldAccessException);
     }
 }

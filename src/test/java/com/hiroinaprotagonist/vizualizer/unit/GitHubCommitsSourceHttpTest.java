@@ -1,15 +1,15 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
+import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
 import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.graphql.client.*;
+import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.graphql.client.HttpSyncGraphQlClient;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -20,20 +20,18 @@ import org.springframework.web.client.RestClient;
 
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;
-import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
 class GitHubCommitsSourceHttpTest {
 
     private MockRestServiceServer mockServer;
-    private GitHubCommitsSource source;
+    private CommitsSource source;
 
     @BeforeEach
     void setup() {
@@ -79,7 +77,7 @@ class GitHubCommitsSourceHttpTest {
     //path not list.of("user") and type is NOT_FOUND, rethrown
     //not sure if this error occurs naturally, handling because unknown username error includes
     //both list.of("user") and type NOT_FOUND
-    //Coverage for valid case: path ["user"] and type NOT_FOUND
+    //Coverage for valid case: path ["user"], type NOT_FOUND
     @ParameterizedTest
     @ValueSource(strings = {"json/ErrorTest_NotUser_NotFound_response.json",
             "json/ErrorTest_NotUser_NotNotFound_response.json",
@@ -88,8 +86,6 @@ class GitHubCommitsSourceHttpTest {
         mockServer.expect(requestTo(GITHUB_URL))
                 .andRespond(withSuccess(new ClassPathResource(filename),
                         MediaType.APPLICATION_JSON));
-
-//        assertThat(source.fetch(UNKNOWN_USERNAME)).isEmpty();
 
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
                 .isInstanceOf(FieldAccessException.class);
@@ -100,7 +96,8 @@ class GitHubCommitsSourceHttpTest {
     @Test
     void fetch_IncorrectQueryError_rethrown() {
         mockServer.expect(requestTo(GITHUB_URL))
-                .andRespond(withSuccess(new ClassPathResource("json/GitHub_Incorrect_query_response.json"),
+                .andRespond(withSuccess(
+                        new ClassPathResource("json/GitHub_Incorrect_query_response.json"),
                         MediaType.APPLICATION_JSON));
 
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
@@ -111,25 +108,20 @@ class GitHubCommitsSourceHttpTest {
     //bad credentials, rethrown
     @Test
     void fetch_badCredentialsError_rethrown() {
-        mockServer.expect(requestTo(GITHUB_URL))
-                .andRespond(withSuccess(new ClassPathResource("json/GitHub_Bad_Token_401_response.json"),
-                        MediaType.APPLICATION_JSON));
+        mockServer.expect(requestTo(GITHUB_URL)).andRespond(withUnauthorizedRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ClassPathResource("json/GitHub_Bad_Token_401_response.json")));
 
-        assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
-                .isInstanceOf(FieldAccessException.class);
-    }
-
-    //this error occurs on BadCredentials 401 - see references
-    @Test
-    void fetch_HttpClientErrorExceptionUnauth_rethrown() {
-        //given
-        //when
-        mockServer.expect(requestTo(GITHUB_URL))
-                .andRespond(withUnauthorizedRequest());
-
-        //then
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
                 .isInstanceOf(HttpClientErrorException.Unauthorized.class);
+    }
+
+    @Test
+    void fetch_serverError_rethrown() {
+        mockServer.expect(requestTo(GITHUB_URL)).andRespond(withServerError());
+
+        assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
+                .isInstanceOf(HttpServerErrorException.class);
     }
 
     //occurs on timeout
@@ -142,8 +134,3 @@ class GitHubCommitsSourceHttpTest {
                 .isInstanceOf(ResourceAccessException.class);
     }
 }
-
-
-
-
-

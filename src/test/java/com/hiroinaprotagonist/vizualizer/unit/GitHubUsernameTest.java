@@ -2,8 +2,11 @@ package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubUsername;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.validation.BindValidationException;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration;
 
@@ -18,29 +21,26 @@ public class GitHubUsernameTest {
     static class Config{}
 
     @Test
-    void missingUsernameFailsAtStartup_failure() {
-        runner.withPropertyValues("commits.github.username=commits.github.username=${GITHUB_USERNAME_NOT_SET_TO_TEST_FAILURE:}")
-                .run(context -> assertThat(context).hasFailed()
-                        .getFailure().rootCause().hasMessageContaining("user"));
-    }
-
-    @Test
-    void incorrectUsernameFailsAtStartup_failure() {
-        runner.withPropertyValues("commits.github.username=${GITHUB_USERNAME:INCORRECT_USERNAME}")
-                .run(context -> assertThat(context).hasFailed()
-                        .getFailure().rootCause().hasMessageContaining("user"));
-    }
-
-    @Test
     void uninterpretedUsernameFailsAtStartup_failure() {
-        runner.withPropertyValues("commits.github.username=${GITHUB_USERNAME_NOT_SET_TO_TEST_FAILURE}")
+        runner.withPropertyValues(
+                "commits.github.username=${GITHUB_USERNAME_NOT_SET_TO_TEST_FAILURE}")
                 .run(context -> assertThat(context).hasFailed()
-                        .getFailure().rootCause().hasMessageContaining("user"));
+                        .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
-    @Test
-    void correctUsernameSucceeds_success() {
-        runner.withPropertyValues("commits.github.username=${GITHUB_USERNAME:HiroinaProtagonist}")
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "INVALID_USERNAME", "-InvaliD_USERNAME, " +
+            "invalid_USERNAME-", "invalid--USERNAME"})
+    void missingOrInvalidUsername_failsAtStartup(String username) {
+        runner.withPropertyValues("commits.github.username=" + username)
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure().rootCause().isInstanceOf(BindValidationException.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"HiroinaProtagonist", "ab"})
+    void validUsername_succeedsAtStartup(String username) {
+        runner.withPropertyValues("commits.github.username=" + username)
                 .run(context -> assertThat(context).hasNotFailed());
     }
 }

@@ -1,5 +1,6 @@
 package com.hiroinaprotagonist.vizualizer.config;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.hibernate.validator.constraints.URL;
@@ -9,7 +10,9 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "commits.github")
 @Validated
 public record GitHubProperties(
-        @NotBlank @URL String url,
+        @NotBlank
+        @URL
+        String url,
 
         @NotBlank
         @Pattern(regexp = TOKEN_REGEX,

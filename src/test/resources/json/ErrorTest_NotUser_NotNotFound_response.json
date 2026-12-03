@@ -19,7 +19,7 @@
           "column": 3
         }
       ],
-      "message": "Resource inaccessible - test error for [\"user\"] and not NOT_FOUND"
+      "message": "Resource inaccessible - test error for not [\"user\"] and not NOT_FOUND"
     }
   ]
 }

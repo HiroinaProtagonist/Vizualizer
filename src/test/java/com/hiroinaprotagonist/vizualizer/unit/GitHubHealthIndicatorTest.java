@@ -96,7 +96,7 @@ class GitHubHealthIndicatorTest {
                 .toEntity(Integer.class))
                 .thenThrow(mock(HttpClientErrorException.Unauthorized.class));
 
-//        e.getMessage().thenReturn("Bad credentials");
+//        when(e.getMessage()).thenReturn("Bad credentials");
 
         //when
         Health health = indicator.health();
