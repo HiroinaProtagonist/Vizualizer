@@ -19,7 +19,6 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.net.SocketTimeoutException;
-import java.time.LocalDate;
 
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,7 +96,7 @@ class GitHubCommitsSourceHttpTest {
     void fetch_IncorrectQueryError_rethrown() {
         mockServer.expect(requestTo(GITHUB_URL))
                 .andRespond(withSuccess(
-                        new ClassPathResource("json/GitHub_Incorrect_query_response.json"),
+                        new ClassPathResource("json/GitHub_incorrect_query_response.json"),
                         MediaType.APPLICATION_JSON));
 
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
@@ -110,7 +109,7 @@ class GitHubCommitsSourceHttpTest {
     void fetch_badCredentialsError_rethrown() {
         mockServer.expect(requestTo(GITHUB_URL)).andRespond(withUnauthorizedRequest()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new ClassPathResource("json/GitHub_Bad_Token_401_response.json")));
+                .body(new ClassPathResource("json/GitHub_bad_token_401_response.json")));
 
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME))
                 .isInstanceOf(HttpClientErrorException.Unauthorized.class);

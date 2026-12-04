@@ -178,22 +178,26 @@ public class D3ControllerTest {
                 Arguments.of(
                         KNOWN_USERNAME,
                         new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
-                        "json/calendar_502_bad_gateway.json"
+                        "json/calendar_502_bad_gateway.json",
+                        HttpStatus.BAD_GATEWAY
                 ),
                 Arguments.of(
                         KNOWN_USERNAME,
                         new RestClientException("Rest client exception encountered"),
-                        "json/calendar_502_bad_gateway.json"
+                        "json/calendar_502_bad_gateway.json",
+                        HttpStatus.BAD_GATEWAY
                 ),
                 Arguments.of(
                         KNOWN_USERNAME,
                         new ResourceAccessException("Unable to access resource"),
-                        "json/calendar_502_bad_gateway.json"
+                        "json/calendar_502_bad_gateway.json",
+                        HttpStatus.BAD_GATEWAY
                 ),
                 Arguments.of(
                         UNKNOWN_USERNAME,
                         new NullPointerException(INPUT_MUST_NOT_BE_NULL),
-                        ""
+                        "json/calendar_422_GraphQl_data_returned_empty.json",
+                        HttpStatus.UNPROCESSABLE_CONTENT
                 )
         );
     }
@@ -201,7 +205,8 @@ public class D3ControllerTest {
     @MethodSource("getData")
     void getCalendar_upstreamError_KnownUsername(String username,
                                                  Exception e,
-                                                 String jsonTestFilename) {
+                                                 String jsonTestFilename,
+                                                 HttpStatus status) {
         //given username
 
         //when
@@ -209,7 +214,7 @@ public class D3ControllerTest {
 
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasStatus(status)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .isStrictlyEqualTo(jsonTestFilename);
