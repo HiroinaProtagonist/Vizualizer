@@ -9,14 +9,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.graphql.GraphQlRequest;
 import org.springframework.graphql.client.*;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.GITHUB_URL;
-import static com.hiroinaprotagonist.vizualizer.TestConstants.RATE_LIMIT_SUCCESSFUL_TEST_VALUE;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.RATE_LIMIT_SUCCESSFUL_TEST_VALUE;
 import static com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

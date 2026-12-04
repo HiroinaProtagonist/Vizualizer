@@ -21,7 +21,7 @@ import org.springframework.web.client.RestClient;
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
@@ -55,12 +55,12 @@ class GitHubCommitsSourceHttpTest {
                 .andRespond(withSuccess(new ClassPathResource("json/GitHubSampleCommits.json"), MediaType.APPLICATION_JSON));
 
         assertThat(source.fetch(KNOWN_USERNAME)).hasValueSatisfying(calendar -> {
-            assertThat(calendar.totalContributions()).isEqualTo(214L);
+            assertThat(calendar.totalContributions()).isEqualTo(TOTAL_COMMITS);
             assertThat(calendar.weeks()).isNotEmpty();
             assertThat(calendar.weeks().get(0).contributionDays().get(0).date())
-                    .isEqualTo(LocalDate.of(2025, 11, 16));
+                    .isEqualTo(OLDEST_DATE);
             assertThat(calendar.weeks().get(0).contributionDays().get(0).contributionCount())
-                    .isEqualTo(15L);
+                    .isEqualTo(OLDEST_DATE_POINTS);
         });
     }
 

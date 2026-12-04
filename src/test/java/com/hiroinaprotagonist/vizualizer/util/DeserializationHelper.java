@@ -1,6 +1,7 @@
-package com.hiroinaprotagonist.vizualizer;
+package com.hiroinaprotagonist.vizualizer.util;
 
 import lombok.experimental.UtilityClass;
+import org.springframework.core.io.ClassPathResource;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -57,6 +58,13 @@ public final class DeserializationHelper {
 
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    public static <T> T processJsonFile(String filepath, Class<T> type ) throws IOException {
+        //jackson
+        try (InputStream input = new ClassPathResource(filepath).getInputStream()) {
+            return MAPPER.readValue(input, type);
         }
     }
 }

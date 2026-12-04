@@ -6,23 +6,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.List;
 
+
 @NoArgsConstructor
 public final class GitHubRequest {
-
-//    @Builder
-//    public record rateLimit(int cost, int remaining, LocalDate resetAt) {}
-//
-//    @Builder
-//    public record GraphQLEnvelope(Data data){}
-//
-//    @Builder
-//    public record Data(User user) {}
-//
-//    @Builder
-//    public record User(ContributionsCollection contributionsCollection) {}
-//
-//    @Builder
-//    public record ContributionsCollection(ContributionCalendar contributionCalendar){}
 
     @Builder
     public record ContributionCalendar(Long totalContributions,

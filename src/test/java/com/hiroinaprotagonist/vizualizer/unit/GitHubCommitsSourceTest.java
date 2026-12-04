@@ -14,8 +14,8 @@ import org.springframework.graphql.client.*;
 import java.util.List;
 import java.util.Map;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.KNOWN_USERNAME;
-import static com.hiroinaprotagonist.vizualizer.TestData.getContributionCalendar;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.KNOWN_USERNAME;
+import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
 import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

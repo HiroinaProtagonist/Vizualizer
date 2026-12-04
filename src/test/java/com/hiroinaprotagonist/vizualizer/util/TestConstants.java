@@ -1,9 +1,11 @@
-package com.hiroinaprotagonist.vizualizer;
+package com.hiroinaprotagonist.vizualizer.util;
 
 import java.time.LocalDate;
 
 public class TestConstants {
     public static final String KNOWN_USERNAME = "HiroinaProtagonist";
+    public static final String KNOWN_USERNAME_LOWER = "hiroinaprotagonist";
+    public static final String KNOWN_USERNAME_UPPER = "HIROINAPROTAGONIST";
     public static final String KNOWN_USERNAME_SEMICOLON = "HiroinaProtagonist;included";
     public static final String UNKNOWN_USERNAME = "unknown-username";
     public static final String UNKNOWN_USERNAME_SEMICOLON = "unknown-username;included";
@@ -16,7 +18,9 @@ public class TestConstants {
     public static final String GITHUB_URL = "https://api.github.com/graphql";
     public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";
 
-    public static final Long BASE_COMMITS_VALUE = 5L;
+    public static final Long SAMPLE_COMMITS_VALUE = 5L;
+
+    public static final Long OLDEST_DATE_POINTS = 15L;
 
     public static final LocalDate OLDEST_DATE =
             LocalDate.of(2025, 11, 16);
@@ -24,16 +28,9 @@ public class TestConstants {
     public static final LocalDate NEWEST_DATE =
             LocalDate.of(2026, 11, 17);
 
-    //Year
-    public static final int YEAR = 2026;
+    public static final Long NEWEST_DATE_POINTS = 9L;
 
-    //Month
-    public static final int MONTH = 11;
-
-    //Day
-    public static final int FIRST_DAY = 1;
-
-    public static final Long TOTAL_COMMITS = 214L;
+    public static final Long TOTAL_COMMITS = 238L;
 
     //GITHUB HEALTH INDICATOR
     public static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;

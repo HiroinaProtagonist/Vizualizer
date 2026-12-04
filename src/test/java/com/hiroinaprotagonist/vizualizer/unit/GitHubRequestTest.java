@@ -5,22 +5,22 @@ import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionD
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.Week;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.BASE_COMMITS_VALUE;
-import static com.hiroinaprotagonist.vizualizer.TestConstants.OLDEST_DATE;
-import static com.hiroinaprotagonist.vizualizer.TestData.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.OLDEST_DATE;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.SAMPLE_COMMITS_VALUE;
+import static com.hiroinaprotagonist.vizualizer.util.TestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GitHubRequestTest {
 
     @Test
-    void ContributionCalendar_notNullListOfWeeks() {
+    void contributionCalendar_notNullListOfWeeks() {
         //given
-        List<Week> weeks = List.of(getWeek());
+        List<Week> weeks = getWeeks();
 
         //when
         ContributionCalendar calendar = ContributionCalendar
@@ -34,16 +34,9 @@ public class GitHubRequestTest {
     }
 
     @Test
-    void ContributionCalendar_notNullListOfWeeks_defensiveCopyEffective() {
+    void contributionCalendar_notNullListOfWeeks_defensiveCopyEffective() {
         //given
-        List<Week> weeks = List.of(getWeek());
-
-        //when
-        ContributionCalendar initialCalendar = ContributionCalendar
-                .builder()
-                .totalContributions(0L)
-                .weeks(weeks)
-                .build();
+        List<Week> weeks = new ArrayList<>(getWeeks());
 
         ContributionCalendar calendar = ContributionCalendar
                 .builder()
@@ -51,12 +44,14 @@ public class GitHubRequestTest {
                 .weeks(weeks)
                 .build();
 
-        //then
-        assertIterableEquals(List.copyOf(weeks), calendar.weeks());
-        assertThatThrownBy(() ->  calendar.weeks().add(getWeek()))
-                .isInstanceOf(UnsupportedOperationException.class);
+        //when
+        weeks.add(getWeek(0));
 
-        assertThat(calendar).isEqualTo(initialCalendar);
+        //then
+        assertThat(calendar.weeks()).hasSize(53);
+        assertThat(weeks).hasSize(54);
+        assertThatThrownBy(() ->  calendar.weeks().add(getWeek(1)))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
@@ -88,19 +83,19 @@ public class GitHubRequestTest {
     @Test
     void week_notNullListOfDays_defensiveCopyEffective() {
         //given
-        List<ContributionDay> initial_days = getContributionDays();
-        List<ContributionDay> days = getContributionDays();
+        List<ContributionDay> days = new ArrayList<>(getContributionDays());
+
+        Week week = new Week(days);
 
         //when
-        Week week = Week.builder().contributionDays(days).build();
+        days.add(getContributionDay(SAMPLE_COMMITS_VALUE,
+                OLDEST_DATE.minusDays(1)));
 
         //then
-        assertIterableEquals(days, week.contributionDays());
-        assertThatThrownBy(() -> days.add(
-                getContributionDay(OLDEST_DATE.minusDays(1L), BASE_COMMITS_VALUE)))
+        assertThat(week.contributionDays()).hasSize(7);
+        assertThat(days).hasSize(8);
+        assertThatThrownBy(() -> week.contributionDays().add(days.get(0)))
                 .isInstanceOf(UnsupportedOperationException.class);
-
-        assertThat(initial_days).isEqualTo(days);
     }
 
     @Test

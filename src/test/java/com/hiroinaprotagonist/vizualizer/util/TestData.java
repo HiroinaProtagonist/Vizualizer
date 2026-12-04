@@ -1,55 +1,56 @@
-package com.hiroinaprotagonist.vizualizer;
+package com.hiroinaprotagonist.vizualizer.util;
 
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.*;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionDay;
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.Week;
 import com.hiroinaprotagonist.vizualizer.model.output.D3DataPoint;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 
 import java.time.LocalDate;
 import java.util.List;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.TOTAL_COMMITS;
 
 public class TestData {
 
-    public static ContributionCalendar getCalendarFromJson(String filename, String jsonPointer) {
-        return DeserializationHelper.load(filename, jsonPointer, ContributionCalendar.class);
+    public static ContributionCalendar getCalendarFromJson() {
+        return DeserializationHelper.load(
+                "/json/GitHubSampleCommits.json",
+                "/data/user/contributionsCollection/contributionCalendar",
+                ContributionCalendar.class
+        );
     }
 
-    public static ContributionDay getContributionDay(LocalDate date, Long totalCommits) {
-        return ContributionDay.builder()
-                .date(date)
-                .contributionCount(totalCommits)
+    public static ContributionCalendar getContributionCalendar() {
+        return getCalendarFromJson();
+    }
+
+    public static ContributionCalendar buildUnsortedContributionCalendar() {
+        int lastWeekIndex = getContributionCalendar().weeks().size()-1;
+        return ContributionCalendar.builder()
+                .totalContributions(TOTAL_COMMITS)
+                .weeks(List.of(getWeek(lastWeekIndex),
+                        getWeek(lastWeekIndex-1),
+                        getWeek(2),
+                        getWeek(1),
+                        getWeek(0)))
                 .build();
     }
 
     public static List<ContributionDay> getContributionDays() {
-        return List.of(getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY), BASE_COMMITS_VALUE),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+1),
-                        BASE_COMMITS_VALUE +1),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+2),
-                        BASE_COMMITS_VALUE +2),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+3),
-                        BASE_COMMITS_VALUE +3),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+4),
-                        BASE_COMMITS_VALUE +4),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+5),
-                        BASE_COMMITS_VALUE +5),
-                getContributionDay(LocalDate.of(YEAR, MONTH, FIRST_DAY+6),
-                        BASE_COMMITS_VALUE +6));
+        return getContributionCalendar().weeks().get(0).contributionDays();
     }
-    
-    //TODO make this functional and dependent on a range to simplify new getWeeks function
-    public static Week getWeek() {
-        return Week.builder()
-                .contributionDays(getContributionDays())
-                .build();
+
+    public static ContributionDay getContributionDay(Long commits, LocalDate date) {
+        return new ContributionDay(commits, date);
     }
-    
-    public static ContributionCalendar getContributionCalendar() {
-        return ContributionCalendar.builder()
-                .totalContributions(TOTAL_COMMITS)
-                .weeks(List.of(getWeek(), getWeek(), getWeek(), getWeek()))
-                .build();
+
+    public static List<Week> getWeeks() {
+        return getContributionCalendar().weeks();
+    }
+
+    public static Week getWeek(int index) {
+        return getContributionCalendar().weeks().get(index);
     }
 
     public static ContributionCalendar getContributionCalendarNullWeeks() {
@@ -61,6 +62,8 @@ public class TestData {
 
     public static D3Output getD3Output() {
         ContributionCalendar calendar = getContributionCalendar();
+
+        List<ContributionDay> days = getContributionDays();
 
         List<D3DataPoint> points = calendar.weeks().stream()
                 .flatMap(w -> w.contributionDays().stream()

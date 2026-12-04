@@ -9,8 +9,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.GITHUB_TOKEN;
-import static com.hiroinaprotagonist.vizualizer.TestConstants.GITHUB_URL;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_TOKEN;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
