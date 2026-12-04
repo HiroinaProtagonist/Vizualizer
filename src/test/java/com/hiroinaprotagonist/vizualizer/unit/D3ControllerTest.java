@@ -20,16 +20,16 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.util.stream.Stream;
 
-import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
+import static com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper.INPUT_MUST_NOT_BE_NULL;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
+import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 
 @WebMvcTest(D3Controller.class)
 public class D3ControllerTest {
@@ -38,9 +38,6 @@ public class D3ControllerTest {
     public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
     @Autowired
     private MockMvcTester mvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @MockitoBean
     private D3Service service;
@@ -192,6 +189,11 @@ public class D3ControllerTest {
                         KNOWN_USERNAME,
                         new ResourceAccessException("Unable to access resource"),
                         "json/calendar_502_bad_gateway.json"
+                ),
+                Arguments.of(
+                        UNKNOWN_USERNAME,
+                        new NullPointerException(INPUT_MUST_NOT_BE_NULL),
+                        ""
                 )
         );
     }
@@ -213,12 +215,5 @@ public class D3ControllerTest {
                 .isStrictlyEqualTo(jsonTestFilename);
 
         verify(service).getCalendarOutput(username);
-    }
-
-    public <T> T processJsonFile(String filepath, Class<T> type ) throws IOException {
-        //jackson
-        try (InputStream input = new ClassPathResource(filepath).getInputStream()) {
-            return objectMapper.readValue(input, type);
-        }
     }
 }
