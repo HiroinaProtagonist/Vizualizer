@@ -4,8 +4,6 @@ import java.time.LocalDate;
 
 public class TestConstants {
     public static final String KNOWN_USERNAME = "HiroinaProtagonist";
-    public static final String KNOWN_USERNAME_LOWER = "hiroinaprotagonist";
-    public static final String KNOWN_USERNAME_UPPER = "HIROINAPROTAGONIST";
     public static final String KNOWN_USERNAME_SEMICOLON = "HiroinaProtagonist;included";
     public static final String UNKNOWN_USERNAME = "unknown-username";
     public static final String UNKNOWN_USERNAME_SEMICOLON = "unknown-username;included";

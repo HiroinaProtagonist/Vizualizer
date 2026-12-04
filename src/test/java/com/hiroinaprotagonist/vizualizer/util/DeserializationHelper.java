@@ -1,46 +1,59 @@
 package com.hiroinaprotagonist.vizualizer;
 
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
+import lombok.experimental.UtilityClass;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 
-@NoArgsConstructor
+@UtilityClass
 public final class DeserializationHelper {
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             .findAndAddModules()
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
-    //Record record = ThisClass.load(filepath, Record.class);
-    public static <T> T load(String filepath, Class<T> type) {
+    //Record record = ThisClass.load(filepath, jsonPointer, Record.class);
+    public static <T> T load(String filepath, String jsonPointer, Class<T> type) {
         try (InputStream input = DeserializationHelper.class.getResourceAsStream(filepath)) {
             if (input == null) {
                 throw new IllegalArgumentException("Not found: " + filepath);
             }
 
-            return MAPPER.readValue(input, type);
+            JsonNode node = MAPPER.readTree(input).at(jsonPointer);
+
+            if(node.isMissingNode()) {
+                throw new IllegalArgumentException(
+                        "No node at " + jsonPointer + " in " + filepath);
+            }
+
+            return MAPPER.treeToValue(node, type);
 
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    //List<Record> list = ThisClass.load(filepath, new TypeReference<>() {});
-    public static <T> T load(String filepath, TypeReference<T> type) {
+    //List<Record> list = ThisClass.load(filepath, jsonPointer, new TypeReference<>() {});
+    public static <T> T load(String filepath, String jsonPointer, TypeReference<T> type) {
         try (InputStream input = DeserializationHelper.class.getResourceAsStream(filepath)) {
             if (input == null) {
                 throw new IllegalArgumentException("Not found: " + filepath);
             }
 
-            return MAPPER.readValue(input, type);
+            JsonNode node = MAPPER.readTree(input).at(jsonPointer);
+
+            if(node.isMissingNode()) {
+                throw new IllegalArgumentException(
+                        "No node at " + jsonPointer + " in " + filepath);
+            }
+
+            return MAPPER.treeToValue(node, type);
 
         } catch (IOException e) {
             throw new UncheckedIOException(e);

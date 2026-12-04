@@ -11,10 +11,8 @@ import static com.hiroinaprotagonist.vizualizer.TestConstants.*;
 
 public class TestData {
 
-    public static ContributionCalendar getCalendarFromJson() {
-        return DeserializationHelper.load(
-                "/json/GitHubSampleCommits.json",
-                        ContributionCalendar.class);
+    public static ContributionCalendar getCalendarFromJson(String filename, String jsonPointer) {
+        return DeserializationHelper.load(filename, jsonPointer, ContributionCalendar.class);
     }
 
     public static ContributionDay getContributionDay(LocalDate date, Long totalCommits) {
