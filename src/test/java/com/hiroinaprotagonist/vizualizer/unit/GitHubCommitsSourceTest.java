@@ -9,14 +9,18 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.OngoingStubbing;
-import org.springframework.graphql.client.*;
+import org.springframework.graphql.client.ClientGraphQlRequest;
+import org.springframework.graphql.client.ClientGraphQlResponse;
+import org.springframework.graphql.client.ClientResponseField;
+import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.graphql.client.HttpSyncGraphQlClient;
 
 import java.util.List;
 import java.util.Map;
 
+import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.KNOWN_USERNAME;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
-import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;

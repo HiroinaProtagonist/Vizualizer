@@ -50,8 +50,11 @@ class GitHubCommitsSourceHttpTest {
         mockServer.expect(requestTo(GITHUB_URL))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(jsonPath("$.variables.userName").value(KNOWN_USERNAME))
-                .andExpect(jsonPath("$.query").value(containsString("contributionCalendar")))
-                .andRespond(withSuccess(new ClassPathResource("json/GitHubSampleCommits.json"), MediaType.APPLICATION_JSON));
+                .andExpect(jsonPath("$.query").value(
+                        containsString("contributionCalendar")))
+                .andRespond(withSuccess(
+                        new ClassPathResource("json/GitHubSampleCommits.json"),
+                        MediaType.APPLICATION_JSON));
 
         assertThat(source.fetch(KNOWN_USERNAME)).hasValueSatisfying(calendar -> {
             assertThat(calendar.totalContributions()).isEqualTo(TOTAL_COMMITS);
@@ -67,7 +70,8 @@ class GitHubCommitsSourceHttpTest {
     @Test
     void fetch_GitHubUsernameNotFound_returnsEmptyOptional() {
         mockServer.expect(requestTo(GITHUB_URL))
-                .andRespond(withSuccess(new ClassPathResource("json/GitHub_userNameNotFound_response.json"),
+                .andRespond(withSuccess(
+                        new ClassPathResource("json/GitHub_userNameNotFound_response.json"),
                         MediaType.APPLICATION_JSON));
 
         assertThat(source.fetch(UNKNOWN_USERNAME)).isEmpty();

@@ -12,7 +12,6 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.util.function.Function;
 
 @UtilityClass
 public class DeserializationHelper {
@@ -23,44 +22,12 @@ public class DeserializationHelper {
 
     //Record record = ThisClass.load(filepath, jsonPointer, Record.class);
     public static <T> T load(String filepath, String jsonPointer, Class<T> type) {
-        try (InputStream input = DeserializationHelper.class.getResourceAsStream(filepath)) {
-            if (input == null) {
-                throw new IllegalArgumentException("Not found: " + filepath);
-            }
-
-            JsonNode node = MAPPER.readTree(input).at(jsonPointer);
-
-            if(node.isMissingNode()) {
-                throw new IllegalArgumentException(
-                        "No node at " + jsonPointer + " in " + filepath);
-            }
-
-            return MAPPER.treeToValue(node, type);
-
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return doMapping(filepath, jsonPointer, MAPPER.constructType(type));
     }
 
     //List<Record> list = ThisClass.load(filepath, jsonPointer, new TypeReference<>() {});
     public static <T> T load(String filepath, String jsonPointer, TypeReference<T> type) {
-        try (InputStream input = DeserializationHelper.class.getResourceAsStream(filepath)) {
-            if (input == null) {
-                throw new IllegalArgumentException("Not found: " + filepath);
-            }
-
-            JsonNode node = MAPPER.readTree(input).at(jsonPointer);
-
-            if(node.isMissingNode()) {
-                throw new IllegalArgumentException(
-                        "No node at " + jsonPointer + " in " + filepath);
-            }
-
-            return MAPPER.treeToValue(node, type);
-
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return doMapping(filepath, jsonPointer, MAPPER.getTypeFactory().constructType(type));
     }
 
     private <T> T doMapping(String filepath, String jsonPointer, JavaType type) {

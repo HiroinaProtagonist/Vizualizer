@@ -1,20 +1,20 @@
 package com.hiroinaprotagonist.vizualizer.util;
 
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionDay;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.Week;
 import com.hiroinaprotagonist.vizualizer.model.output.D3DataPoint;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
-import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.TOTAL_COMMITS;
 
-@Slf4j
 public class TestData {
 
     public static ContributionCalendar getCalendarFromJson() {
@@ -29,14 +29,16 @@ public class TestData {
         return getCalendarFromJson();
     }
 
-    public static final Long TOTAL_UNSORTED_COMMITS = 45L;
+    private static final ContributionCalendar CALENDAR = getContributionCalendar();
+
     public static ContributionCalendar buildUnsortedContributionCalendar() {
-        int lastWeekIndex = getContributionCalendar().weeks().size()-1;
+        int lastWeekIndex = CALENDAR.weeks().size()-1;
 
         List<ContributionDay> reversedDays
                 = new LinkedList<>(getWeek(2).contributionDays());
         Collections.reverse(reversedDays);
 
+        //Test sorting with unsorted week and day data
         Week reversedWeek = Week.builder().contributionDays(reversedDays).build();
 
         List<Week> weeks = List.of(getWeek(lastWeekIndex),
@@ -45,10 +47,7 @@ public class TestData {
                 getWeek(1),
                 getWeek(0));
 
-        Long totalCommits = weeks.stream()
-                .flatMap(c -> c.contributionDays().stream())
-                        .mapToLong(ContributionDay::contributionCount)
-                        .sum();
+        Long totalCommits = getCalendarTotalCommits(weeks.stream());
 
         return ContributionCalendar.builder()
                 .weeks(weeks)
@@ -56,8 +55,24 @@ public class TestData {
                 .build();
     }
 
+    public static ContributionDay getFirstDay(ContributionCalendar calendar) {
+        return calendar.weeks().get(0).contributionDays().get(0);
+    }
+
+    public static ContributionDay getLastDay(ContributionCalendar calendar) {
+        return calendar.weeks().get(calendar.weeks().size()-1)
+                .contributionDays().get(calendar.weeks().get(calendar.weeks().size()-1)
+                        .contributionDays().size()-1);
+    }
+
+    public static Long getCalendarTotalCommits(Stream<Week> input) {
+        return input.flatMap(c -> c.contributionDays().stream())
+                .mapToLong(GitHubRequest.ContributionDay::contributionCount)
+                .sum();
+    }
+
     public static List<ContributionDay> getContributionDays() {
-        return getContributionCalendar().weeks().get(0).contributionDays();
+        return CALENDAR.weeks().get(0).contributionDays();
     }
 
     public static ContributionDay getContributionDay(Long commits, LocalDate date) {
@@ -65,11 +80,11 @@ public class TestData {
     }
 
     public static List<Week> getWeeks() {
-        return getContributionCalendar().weeks();
+        return CALENDAR.weeks();
     }
 
     public static Week getWeek(int index) {
-        return getContributionCalendar().weeks().get(index);
+        return CALENDAR.weeks().get(index);
     }
 
     public static ContributionCalendar getContributionCalendarNullWeeks() {
@@ -80,17 +95,14 @@ public class TestData {
     }
 
     public static D3Output getD3Output() {
-        ContributionCalendar calendar = getContributionCalendar();
+        ContributionCalendar calendar = CALENDAR;
 
         List<D3DataPoint> points = calendar.weeks().stream()
                 .flatMap(w -> w.contributionDays().stream()
                 .map(d -> new D3DataPoint(d.contributionCount(), d.date())))
                 .toList();
 
-        Long count = calendar.weeks().stream()
-                .flatMap(w -> w.contributionDays().stream())
-                .mapToLong(ContributionDay::contributionCount)
-                .sum();
+        Long count = getCalendarTotalCommits(calendar.weeks().stream());
 
         D3DataPoint oldest = points.get(0);
 

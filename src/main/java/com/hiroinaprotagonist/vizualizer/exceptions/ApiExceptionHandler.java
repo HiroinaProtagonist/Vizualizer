@@ -17,15 +17,10 @@ public class ApiExceptionHandler {
             = "Unsupported GitHub username provided";
     public static final String INVALID_FORMAT_PROVIDED_FOR_USERNAME
             = "Invalid format provided for username";
-
     public static final String NO_RESOURCE_FOUND
             = "No resource found for requested path";
-    public static final String INVALID_REQUEST = "Invalid request";
     public static final String ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM
             = "Error retrieving commit data from upstream";
-    public static final String INCORRECT_GRAPHQL_DOCUMENT_REQUESTED
-            = "Incorrect GraphQL document requested";
-    public static final String UPSTREAM_DATA_ERROR = "Upstream data error";
 
     //404
     @ExceptionHandler(NoResourceFoundException.class)
@@ -44,7 +39,7 @@ public class ApiExceptionHandler {
     //502
     @ExceptionHandler({GraphQlClientException.class, RestClientException.class})
     ProblemDetail upstreamError(Exception e) {
-        log.warn("Upstream failure from GitHub API: {}", e.toString());
+        log.warn("Upstream failure from GitHub API: ", e);
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
@@ -55,11 +50,5 @@ public class ApiExceptionHandler {
     ProblemDetail unknownUser(UnknownUserException e) {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
-    }
-
-    @ExceptionHandler(InvalidUpstreamDataException.class)
-    ProblemDetail invalidUpstreamData(InvalidUpstreamDataException e) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_GATEWAY, UPSTREAM_DATA_ERROR);
     }
 }

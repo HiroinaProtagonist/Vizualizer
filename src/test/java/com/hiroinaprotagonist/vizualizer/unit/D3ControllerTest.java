@@ -1,20 +1,22 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.controller.D3Controller;
-import com.hiroinaprotagonist.vizualizer.exceptions.InvalidUpstreamDataException;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.graphql.GraphQlRequest;
-import org.springframework.graphql.client.*;
+import org.springframework.graphql.client.ClientGraphQlRequest;
+import org.springframework.graphql.client.ClientGraphQlResponse;
+import org.springframework.graphql.client.ClientResponseField;
+import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.graphql.client.GraphQlClientException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -30,14 +32,13 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
 
-import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_DATA_ERROR;
 import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @WebMvcTest(D3Controller.class)
-public class D3ControllerTest {
+class D3ControllerTest {
 
     public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
     @Autowired
@@ -158,42 +159,29 @@ public class D3ControllerTest {
 
     }
 
-    static Stream<Arguments> getData() {
+    static Stream<Exception> getData() {
         return Stream.of(
-                Arguments.of(
                         HttpClientErrorException.create(
                                 BAD_CREDENTIALS,
                                 HttpStatus.UNAUTHORIZED,
                                 "Unauthorized",
                                 HttpHeaders.EMPTY,
                                 ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
-                                StandardCharsets.UTF_8)
-                ),
-                Arguments.of(
+                                StandardCharsets.UTF_8),
                         HttpServerErrorException.create(
-                                BAD_CREDENTIALS,
-                                HttpStatus.UNAUTHORIZED,
-                                "Unauthorized",
+                                HttpStatus.SERVICE_UNAVAILABLE,
+                                "Service Unavailable",
                                 HttpHeaders.EMPTY,
-                                ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
-                                StandardCharsets.UTF_8)
-                ),
+                                new byte[0],
+                                StandardCharsets.UTF_8),
                 //mocked
-                Arguments.of(
                         new FieldAccessException(
                                 mock(ClientGraphQlRequest.class),
                                 mock(ClientGraphQlResponse.class),
-                                mock(ClientResponseField.class))
-                ),
-                Arguments.of(
-                        new GraphQlClientException("message", null, mock(GraphQlRequest.class))
-                ),
-                Arguments.of(
-                        new RestClientException("Rest client exception encountered")
-                ),
-                Arguments.of(
+                                mock(ClientResponseField.class)),
+                        new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
+                        new RestClientException("Rest client exception encountered"),
                         new ResourceAccessException("Unable to access resource")
-                )
         );
     }
     @ParameterizedTest
@@ -210,32 +198,8 @@ public class D3ControllerTest {
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .isStrictlyEqualTo("json/calendar_502_bad_gateway.json");
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
 
         verify(service).getCalendarOutput(username);
     }
-
-    @Test
-    void getCalendar_invalidUpstreamDataexception_KnownUsername() {
-        //given username
-        String username = KNOWN_USERNAME;
-        InvalidUpstreamDataException e =
-                new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR);
-
-        //when
-        when(service.getCalendarOutput(username)).thenThrow(e);
-
-        //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .isStrictlyEqualTo("json/calendar_502_upstream_data_error.json");
-
-        verify(service).getCalendarOutput(username);
-    }
-
-//                    Arguments.of(
-//                        new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR)
-//                )
 }

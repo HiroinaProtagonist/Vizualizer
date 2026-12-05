@@ -1,7 +1,6 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubUsername;
-import com.hiroinaprotagonist.vizualizer.exceptions.InvalidUpstreamDataException;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
@@ -30,7 +29,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_DATA_ERROR;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
@@ -124,19 +122,20 @@ class D3ServiceTest {
     }
 
     @Test
-    void mapper_throwsInvalidUpstreamDataException() {
+    void mapperException_rethrown() {
         //given
-        InvalidUpstreamDataException exception
-                = new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR);
+        IllegalStateException exception = new IllegalStateException();
+        GitHubRequest.ContributionCalendar calendar = getContributionCalendar();
+
         //when
-        when(source.fetch(KNOWN_USERNAME)).thenReturn(Optional.of(getContributionCalendar()));
-        when(mapper.toD3(any())).thenThrow(exception);
+        when(source.fetch(KNOWN_USERNAME)).thenReturn(Optional.of(calendar));
+        when(mapper.toD3(calendar)).thenThrow(exception);
 
         //then
         assertThatThrownBy(() -> service.getCalendarOutput(KNOWN_USERNAME))
                 .isSameAs(exception);
 
-        verify(mapper).toD3(getContributionCalendar());
+        verify(mapper).toD3(calendar);
     }
 
     @Test

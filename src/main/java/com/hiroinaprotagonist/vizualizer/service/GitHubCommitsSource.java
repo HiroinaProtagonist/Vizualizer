@@ -28,23 +28,17 @@ public class GitHubCommitsSource implements CommitsSource {
     public Optional<ContributionCalendar> fetch(String username) {
 
         try {
-            Optional<ContributionCalendar> calendar = Optional.ofNullable(graphQlClient
+            return Optional.ofNullable(graphQlClient
                     .documentName(GITHUB_DOCUMENT_NAME)
                     .variables(Map.of(USER_NAME_GRAPHQL_VAR, username))
                     .retrieveSync(GITHUB_CALENDAR_PATH)
                     .toEntity(ContributionCalendar.class));
-
-            return calendar;
 
         } catch (FieldAccessException e) {
             if (usernameNotFound(e.getResponse())) {
                 log.debug("Graphql request for {} did not find known username", username);
                 return Optional.empty();
             }
-            throw e;
-
-        } catch (Exception e) {
-            log.error("Error in GitHub graphql api call: ", e);
             throw e;
         }
     }

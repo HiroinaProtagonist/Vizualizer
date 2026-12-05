@@ -49,7 +49,8 @@ class GitHubHealthIndicatorTest {
         assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.UP);
         assertThat(health.getDetails())
-                .containsEntry(RATE_LIMIT_REMAINING_PATH, RATE_LIMIT_SUCCESSFUL_TEST_VALUE);
+                .containsExactly(entry(RATE_LIMIT_REMAINING_PATH,
+                        RATE_LIMIT_SUCCESSFUL_TEST_VALUE));
     }
 
     @Test
@@ -64,9 +65,9 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertThat(health.getStatus().equals(Status.UNKNOWN));
+        assertThat(health.getStatus()).isEqualTo(Status.UNKNOWN);
         assertThat(health.getDetails())
-                .containsEntry(REASON, RATE_LIMIT_MISSING);
+                .containsExactly(entry(REASON, RATE_LIMIT_MISSING));
     }
 
     @Test

@@ -16,7 +16,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 @RestClientTest(RestClientConfig.class)
 @ActiveProfiles("test")
-public class RestClientConfigTest {
+class RestClientConfigTest {
 
     @Autowired
     private RestClient restClient;
