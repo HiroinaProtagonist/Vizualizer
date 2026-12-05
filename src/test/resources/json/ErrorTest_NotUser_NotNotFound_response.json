@@ -11,7 +11,7 @@
     {
       "type": "FORBIDDEN",
       "path": [
-        "user.contributionsCollection.contributionCalendar"
+        "user","contributionsCollection","contributionCalendar"
       ],
       "locations": [
         {

@@ -1,6 +1,6 @@
 {
-  "detail": "GraphQL data returned empty",
-  "instance": "/api/github/calendar/unknown-username",
-  "status": 422,
-  "title": "Unprocessable Content"
+  "detail": "Upstream data error",
+  "instance": "/api/github/calendar/HiroinaProtagonist",
+  "status": 502,
+  "title": "Bad Gateway"
 }

@@ -34,8 +34,6 @@ public class GitHubCommitsSource implements CommitsSource {
                     .retrieveSync(GITHUB_CALENDAR_PATH)
                     .toEntity(ContributionCalendar.class));
 
-            log.info("Calendar retrieved from graphQl api without exception");
-
             return calendar;
 
         } catch (FieldAccessException e) {
@@ -43,10 +41,6 @@ public class GitHubCommitsSource implements CommitsSource {
                 log.debug("Graphql request for {} did not find known username", username);
                 return Optional.empty();
             }
-
-            log.error("Graphql error occurred in path: {}, with error(s): {}",
-                    e.getField().getPath(), e.getResponse().getErrors());
-
             throw e;
 
         } catch (Exception e) {

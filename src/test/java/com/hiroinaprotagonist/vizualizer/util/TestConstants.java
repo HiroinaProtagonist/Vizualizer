@@ -20,18 +20,16 @@ public class TestConstants {
 
     public static final Long SAMPLE_COMMITS_VALUE = 5L;
 
-    public static final Long OLDEST_DATE_POINTS = 15L;
-
     public static final LocalDate OLDEST_DATE =
             LocalDate.of(2025, 11, 16);
 
     public static final LocalDate NEWEST_DATE =
             LocalDate.of(2026, 11, 17);
 
+    public static final Long OLDEST_DATE_POINTS = 15L;
     public static final Long NEWEST_DATE_POINTS = 9L;
 
     public static final Long TOTAL_COMMITS = 238L;
 
-    //GITHUB HEALTH INDICATOR
-    public static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;
+    public static final String BAD_CREDENTIALS =  "Bad credentials";
 }

@@ -1,6 +1,5 @@
 package com.hiroinaprotagonist.vizualizer.exceptions;
 
-import jakarta.validation.constraints.Null;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.graphql.client.GraphQlClientException;
 import org.springframework.http.HttpStatus;
@@ -26,8 +25,7 @@ public class ApiExceptionHandler {
             = "Error retrieving commit data from upstream";
     public static final String INCORRECT_GRAPHQL_DOCUMENT_REQUESTED
             = "Incorrect GraphQL document requested";
-    public static final String GRAPHQL_DATA_RETURNED_EMPTY
-            = "GraphQL data returned empty";
+    public static final String UPSTREAM_DATA_ERROR = "Upstream data error";
 
     //404
     @ExceptionHandler(NoResourceFoundException.class)
@@ -59,15 +57,9 @@ public class ApiExceptionHandler {
                 HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
     }
 
-    @ExceptionHandler(IllegalStateException.class)
-    ProblemDetail illegalState(IllegalStateException e) {
+    @ExceptionHandler(InvalidUpstreamDataException.class)
+    ProblemDetail invalidUpstreamData(InvalidUpstreamDataException e) {
         return ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_GATEWAY, INCORRECT_GRAPHQL_DOCUMENT_REQUESTED);
-    }
-
-    @ExceptionHandler(NullPointerException.class)
-    ProblemDetail nullPointer(NullPointerException e) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_CONTENT, GRAPHQL_DATA_RETURNED_EMPTY);
+                HttpStatus.BAD_GATEWAY, UPSTREAM_DATA_ERROR);
     }
 }

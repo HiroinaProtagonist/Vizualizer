@@ -30,7 +30,7 @@ public class GitHubUsernameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "INVALID_USERNAME", "-InvaliD-USERNAME",
-            "invalid-USERNAME-", "invalid--USERNAME"})
+            "invalid-USERNAME-", "invalid--USERNAME", "1234567890123456789012345678901234567890"})
     void missingOrInvalidUsername_failsAtStartup(String username) {
         runner.withPropertyValues("commits.github.username=" + username)
                 .run(context -> assertThat(context).hasFailed()
@@ -38,7 +38,7 @@ public class GitHubUsernameTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"HiroinaProtagonist", "validusername", "valid-username",
+    @ValueSource(strings = {"HiroinaProtagonist", "v", "validusername", "valid-username",
             "123456789012345678901234567890123456789"})
     void validUsername_succeedsAtStartup(String username) {
         runner.withPropertyValues("commits.github.username=" + username)

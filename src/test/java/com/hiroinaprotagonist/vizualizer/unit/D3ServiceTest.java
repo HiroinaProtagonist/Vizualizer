@@ -1,13 +1,13 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubUsername;
+import com.hiroinaprotagonist.vizualizer.exceptions.InvalidUpstreamDataException;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
-import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_DATA_ERROR;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
@@ -98,10 +99,10 @@ class D3ServiceTest {
     void knownUsername_fieldAccessException_rethrown() {
         //given
         String username = KNOWN_USERNAME;
-        ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
+
         FieldAccessException fieldAccessException = new FieldAccessException(
                 mock(ClientGraphQlRequest.class),
-                response,
+                mock(ClientGraphQlResponse.class),
                 mock(ClientResponseField.class));
 
         //when
@@ -123,14 +124,17 @@ class D3ServiceTest {
     }
 
     @Test
-    void mapper_throwsNullPointerException() {
+    void mapper_throwsInvalidUpstreamDataException() {
+        //given
+        InvalidUpstreamDataException exception
+                = new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR);
         //when
         when(source.fetch(KNOWN_USERNAME)).thenReturn(Optional.of(getContributionCalendar()));
-        when(mapper.toD3(any())).thenThrow(NullPointerException.class);
+        when(mapper.toD3(any())).thenThrow(exception);
 
         //then
         assertThatThrownBy(() -> service.getCalendarOutput(KNOWN_USERNAME))
-                .isInstanceOf(NullPointerException.class);
+                .isSameAs(exception);
 
         verify(mapper).toD3(getContributionCalendar());
     }

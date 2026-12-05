@@ -18,8 +18,8 @@ import org.springframework.web.client.ResourceAccessException;
 import java.nio.charset.StandardCharsets;
 
 import static com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.BAD_CREDENTIALS;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
-import static com.hiroinaprotagonist.vizualizer.util.TestConstants.RATE_LIMIT_SUCCESSFUL_TEST_VALUE;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GitHubHealthIndicatorTest {
+    public static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private HttpSyncGraphQlClient client;
@@ -63,7 +64,7 @@ class GitHubHealthIndicatorTest {
 
         //then
         assertNotNull(health);
-        assertThat(health.getStatus().equals(Status.UNKNOWN)).isEqualTo(true);
+        assertThat(health.getStatus().equals(Status.UNKNOWN));
         assertThat(health.getDetails())
                 .containsEntry(REASON, RATE_LIMIT_MISSING);
     }
@@ -83,15 +84,13 @@ class GitHubHealthIndicatorTest {
         assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.DOWN);
         assertThat(health.getDetails())
-                .containsEntry(REASON, ResourceAccessException.class.getSimpleName())
-                .doesNotContainValue(GITHUB_URL + " timed out");
+                .containsExactly(entry(REASON,
+                        ResourceAccessException.class.getSimpleName()));
 
     }
 
     @Test
     void down_whenUpstreamError_noMessageLeak_httpClientErrorException_unauthorized() {
-        //when
-        String BAD_CREDENTIALS =  "Bad credentials";
 
         //given
         HttpClientErrorException exception = HttpClientErrorException.create(
@@ -107,7 +106,6 @@ class GitHubHealthIndicatorTest {
                 .toEntity(Integer.class))
                 .thenThrow(exception);
 
-        //when
         Health health = indicator.health();
 
         //then

@@ -1,6 +1,7 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.controller.D3Controller;
+import com.hiroinaprotagonist.vizualizer.exceptions.InvalidUpstreamDataException;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
@@ -13,27 +14,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.graphql.GraphQlRequest;
-import org.springframework.graphql.client.GraphQlClientException;
+import org.springframework.graphql.client.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
 
-import static com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper.INPUT_MUST_NOT_BE_NULL;
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_DATA_ERROR;
+import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
-import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 
 @WebMvcTest(D3Controller.class)
 public class D3ControllerTest {
-    //TODO Frontend should block any data that is invalid or unknown username
 
     public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
     @Autowired
@@ -45,9 +49,8 @@ public class D3ControllerTest {
     private static final String JSON_CALENDAR_200_JSON = "json/calendar_200.json";
 
     @Test
-    void getCalendar_Success_KnownUser() throws IOException, UnknownUserException {
+    void getCalendar_Success_KnownUser() throws IOException {
         //given
-
         String username = KNOWN_USERNAME;
         D3Output expected = processJsonFile(JSON_CALENDAR_200_JSON, D3Output.class);
 
@@ -62,7 +65,7 @@ public class D3ControllerTest {
                 .hasContentType(MediaType.APPLICATION_JSON)
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource(JSON_CALENDAR_200_JSON));
 
-        verify(service).getCalendarOutput(KNOWN_USERNAME);
+        verify(service).getCalendarOutput(username);
     }
 
     @ParameterizedTest
@@ -155,70 +158,84 @@ public class D3ControllerTest {
 
     }
 
-    @Test
-    void getCalendar_BadGraphQlDocument_KnownUsername() {
-        //given username
-        String username = KNOWN_USERNAME;
-
-        //when
-        when(service.getCalendarOutput(username)).thenThrow(new IllegalStateException());
-
-        //then
-        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .isStrictlyEqualTo("json/calendar_502_bad_gateway_incorrectGraphQl.json");
-
-        verify(service).getCalendarOutput(username);
-    }
-
     static Stream<Arguments> getData() {
         return Stream.of(
                 Arguments.of(
-                        KNOWN_USERNAME,
-                        new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
-                        "json/calendar_502_bad_gateway.json",
-                        HttpStatus.BAD_GATEWAY
+                        HttpClientErrorException.create(
+                                BAD_CREDENTIALS,
+                                HttpStatus.UNAUTHORIZED,
+                                "Unauthorized",
+                                HttpHeaders.EMPTY,
+                                ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
+                                StandardCharsets.UTF_8)
                 ),
                 Arguments.of(
-                        KNOWN_USERNAME,
-                        new RestClientException("Rest client exception encountered"),
-                        "json/calendar_502_bad_gateway.json",
-                        HttpStatus.BAD_GATEWAY
+                        HttpServerErrorException.create(
+                                BAD_CREDENTIALS,
+                                HttpStatus.UNAUTHORIZED,
+                                "Unauthorized",
+                                HttpHeaders.EMPTY,
+                                ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
+                                StandardCharsets.UTF_8)
+                ),
+                //mocked
+                Arguments.of(
+                        new FieldAccessException(
+                                mock(ClientGraphQlRequest.class),
+                                mock(ClientGraphQlResponse.class),
+                                mock(ClientResponseField.class))
                 ),
                 Arguments.of(
-                        KNOWN_USERNAME,
-                        new ResourceAccessException("Unable to access resource"),
-                        "json/calendar_502_bad_gateway.json",
-                        HttpStatus.BAD_GATEWAY
+                        new GraphQlClientException("message", null, mock(GraphQlRequest.class))
                 ),
                 Arguments.of(
-                        UNKNOWN_USERNAME,
-                        new NullPointerException(INPUT_MUST_NOT_BE_NULL),
-                        "json/calendar_422_GraphQl_data_returned_empty.json",
-                        HttpStatus.UNPROCESSABLE_CONTENT
+                        new RestClientException("Rest client exception encountered")
+                ),
+                Arguments.of(
+                        new ResourceAccessException("Unable to access resource")
                 )
         );
     }
     @ParameterizedTest
     @MethodSource("getData")
-    void getCalendar_upstreamError_KnownUsername(String username,
-                                                 Exception e,
-                                                 String jsonTestFilename,
-                                                 HttpStatus status) {
+    void getCalendar_upstreamError_KnownUsername(Exception e) {
         //given username
+        String username = KNOWN_USERNAME;
 
         //when
         when(service.getCalendarOutput(username)).thenThrow(e);
 
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
-                .hasStatus(status)
+                .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .isStrictlyEqualTo(jsonTestFilename);
+                .isStrictlyEqualTo("json/calendar_502_bad_gateway.json");
 
         verify(service).getCalendarOutput(username);
     }
+
+    @Test
+    void getCalendar_invalidUpstreamDataexception_KnownUsername() {
+        //given username
+        String username = KNOWN_USERNAME;
+        InvalidUpstreamDataException e =
+                new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR);
+
+        //when
+        when(service.getCalendarOutput(username)).thenThrow(e);
+
+        //then
+        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+                .hasStatus(HttpStatus.BAD_GATEWAY)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo("json/calendar_502_upstream_data_error.json");
+
+        verify(service).getCalendarOutput(username);
+    }
+
+//                    Arguments.of(
+//                        new InvalidUpstreamDataException(UPSTREAM_DATA_ERROR)
+//                )
 }

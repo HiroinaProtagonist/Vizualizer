@@ -1,56 +1,42 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
+import com.hiroinaprotagonist.vizualizer.exceptions.InvalidUpstreamDataException;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionDay;
 import com.hiroinaprotagonist.vizualizer.model.output.D3DataPoint;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
 
 import static com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper.INPUT_MUST_NOT_BE_NULL;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.*;
-import static graphql.Assert.assertNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.InstanceOfAssertFactories.LOCAL_DATE;
-import static org.assertj.core.api.InstanceOfAssertFactories.map;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-@ExtendWith(OutputCaptureExtension.class)
 class GitHubToD3MapperTest {
-    @Mock
-    private GitHubToD3Mapper mapper = new GitHubToD3Mapper();
+    private final GitHubToD3Mapper mapper = new GitHubToD3Mapper();
 
     @Test
-    void nullInput_expectedMessage(CapturedOutput logs) {
+    void nullInput_expectedMessage() {
         //then
-        assertThat(logs.getOut().contains(INPUT_MUST_NOT_BE_NULL));
         assertThatThrownBy(() -> mapper.toD3(null))
-                .isInstanceOf(NullPointerException.class);
+                .isInstanceOf(InvalidUpstreamDataException.class)
+                .hasMessage(INPUT_MUST_NOT_BE_NULL);
     }
 
     void outputMapperAssertions(ContributionCalendar input, D3Output output) {
         assertEquals(input.totalContributions(), output.getTotalCommits());
 
-        assertEquals(TOTAL_COMMITS, output.getTotalCommits());
         assertEquals(OLDEST_DATE, output.getOldest().getDate());
         assertEquals(NEWEST_DATE, output.getNewest().getDate());
 
-        assertNotNull(output.getPoints());
-        assertThat(output.getPoints()).extracting(D3DataPoint::getDate)
-                .isSortedAccordingTo(Comparator.comparing(LocalDate::atStartOfDay));
+        assertThat(output.getPoints()).isNotNull();
+        assertThat(output.getPoints()).extracting(D3DataPoint::getDate).isSorted();
 
         assertEquals(OLDEST_DATE,
                 output.getPoints().get(0).getDate());
@@ -82,6 +68,7 @@ class GitHubToD3MapperTest {
         D3Output output = mapper.toD3(input);
 
         //then
+        assertEquals(TOTAL_COMMITS, output.getTotalCommits());
         outputMapperAssertions(input, output);
     }
 
@@ -91,7 +78,7 @@ class GitHubToD3MapperTest {
         ContributionCalendar input = buildUnsortedContributionCalendar();
 
         //then
-        assertEquals(TOTAL_COMMITS, input.totalContributions());
+        assertEquals(TOTAL_UNSORTED_COMMITS, input.totalContributions());
 
         assertEquals(LocalDate.of(2026, 11, 15),
                 input.weeks().get(0).contributionDays().get(0).date());
@@ -104,6 +91,7 @@ class GitHubToD3MapperTest {
         D3Output output = mapper.toD3(input);
 
         //then
+        assertEquals(TOTAL_UNSORTED_COMMITS, output.getTotalCommits());
         outputMapperAssertions(input, output);
     }
 
@@ -117,29 +105,8 @@ class GitHubToD3MapperTest {
 
         //then
         assertEquals(input.totalContributions(), output.getTotalCommits());
+        assertThat(output.getPoints()).isEmpty();
         assertNull(output.getOldest());
         assertNull(output.getNewest());
-    }
-
-    @Test
-    void PointsNotEmpty_mapsToOldestNewest_asExpected() {
-        //given
-        ContributionCalendar input = getContributionCalendar();
-
-        int lastInputWeekIndex = input.weeks().size()-1;
-        List<ContributionDay> daysOfLastInputWeek = input.weeks()
-                .get(lastInputWeekIndex).contributionDays();
-
-        ContributionDay lastDayOfLastInputWeek = daysOfLastInputWeek
-                .get(daysOfLastInputWeek.size()-1);
-
-        //when
-        D3Output output = mapper.toD3(input);
-
-        //then
-        assertEquals(input.weeks().get(0).contributionDays().get(0).date(),
-                output.getOldest().getDate());
-        assertEquals(lastDayOfLastInputWeek.date(),
-                output.getNewest().getDate());
     }
 }

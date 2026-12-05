@@ -39,7 +39,7 @@ class GitHubCommitsSourceTest {
     }
 
     @Test
-    void returnSuccessfulForKnownUsername() {
+    void fetch_returnSuccessful_knownUsername() {
         //given
         GitHubRequest.ContributionCalendar expected = getContributionCalendar();
 
