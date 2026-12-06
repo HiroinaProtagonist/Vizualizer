@@ -1,18 +1,18 @@
 package com.hiroinaprotagonist.vizualizer.model.output;
 
-import lombok.*;
+import lombok.Builder;
 
-import java.time.LocalDate;
 import java.util.List;
 
-@Getter
-@Setter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class D3Output {
-    private List<D3DataPoint> points;
-    private D3DataPoint oldest;
-    private D3DataPoint newest;
-    private Long totalCommits;
+public record D3Output(
+        List<D3DataPoint> points,
+        D3DataPoint oldest,
+        D3DataPoint newest,
+        Long totalCommits) {
+
+    public D3Output {
+        points = (points == null) ? List.of() : List.copyOf(points);
+    }
+
 }

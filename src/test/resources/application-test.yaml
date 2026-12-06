@@ -1,4 +1,6 @@
 commits:
+  frontend:
+    origins: https://frontend.example
   github:
     url: https://api.github.com/graphql
     token: github_pat_TestTokenabc357

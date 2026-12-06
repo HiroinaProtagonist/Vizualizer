@@ -6,6 +6,7 @@ import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.model.output.GitHubToD3Mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @EnableConfigurationProperties(GitHubUsername.class)
@@ -16,6 +17,7 @@ public class D3Service {
     private final GitHubToD3Mapper mapper;
     private final GitHubUsername props;
 
+    @Cacheable(cacheNames = "calendar", key = "#username.toLowerCase()")
     public D3Output getCalendarOutput(String username) {
         if(!(username.equalsIgnoreCase(props.username()))) {
             throw new UnknownUserException(username);

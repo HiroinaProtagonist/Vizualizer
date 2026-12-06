@@ -1,0 +1,6 @@
+{
+  "detail": "Unexpected error",
+  "instance": "/api/github/calendar/HiroinaProtagonist",
+  "status": 500,
+  "title": "Internal Server Error"
+}

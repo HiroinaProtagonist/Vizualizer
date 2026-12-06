@@ -21,7 +21,7 @@ public class GitHubToD3Mapper {
                 .flatMap(w -> w.contributionDays().stream())
                 .map(d -> new D3DataPoint(
                         d.contributionCount(), d.date()))
-                .sorted(Comparator.comparing(D3DataPoint::getDate))
+                .sorted(Comparator.comparing(D3DataPoint::date))
                 .toList();
 
         D3DataPoint oldest = points.isEmpty() ? null : points.get(0);

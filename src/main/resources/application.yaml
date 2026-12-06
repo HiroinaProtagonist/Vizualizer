@@ -5,11 +5,25 @@ spring:
     clients:
       connect-timeout: 2s
       read-timeout: 5s
+  cache:
+    cache-names: calendar
+    caffeine:
+      spec: maximumSize=10,expireAfterWrite=30m
+  web:
+    error:
+      include-exception: false
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
 
+#Application
 server:
   port: 9097
 
+#Actuator/Health Check
 management:
+  server:
+    port: 9098
   endpoint:
     health:
       probes:
@@ -24,11 +38,13 @@ management:
         github:
           include:
             - gitHub
-          show-details: when-authorized
+          show-details: never
       cache:
         time-to-live: 30s
 
 commits:
+  frontend:
+    origins: ${FRONTEND_ORIGINS:}
   github:
     url: https://api.github.com/graphql
     token: ${GITHUB_TOKEN:}

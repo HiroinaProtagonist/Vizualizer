@@ -1,6 +1,7 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubProperties;
+import org.apache.el.parser.Token;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -9,6 +10,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.context.properties.bind.validation.BindValidationException;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.Objects;
 
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_TOKEN;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
@@ -32,6 +37,37 @@ class GitHubPropertiesTest {
             COMMITS_GITHUB_URL + "=" + GITHUB_URL;
 
     @Test
+    void toString_startupFailureDoesNotLeakToken() {
+        //when
+        //then
+        assertThat(new GitHubProperties(GITHUB_URL, GITHUB_TOKEN).toString())
+                .doesNotContain(GITHUB_TOKEN)
+                .contains("*******");
+    }
+
+    @Test
+    void invalidToken_startupFailureDoesNotLeakToken() {
+        //given
+        String invalidToken = "github_git_TestTokenabc357";
+
+        //when
+        //then
+        runner.withPropertyValues(
+                        CORRECT_GITHUB_TOKEN_PROPERTY,
+                        COMMITS_GITHUB_TOKEN + "=" + invalidToken)
+                .run(context -> {
+                    assertThat(context).hasFailed()
+                            .getFailure().rootCause().isInstanceOf(BindValidationException.class);
+
+                    StringWriter trace = new StringWriter();
+                    Objects.requireNonNull(
+                            context.getStartupFailure())
+                            .printStackTrace(new PrintWriter(trace));
+                    assertThat(trace.toString()).doesNotContain(invalidToken);
+                });
+    }
+
+    @Test
     void missingToken_failsAtStartup() {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
@@ -49,17 +85,20 @@ class GitHubPropertiesTest {
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
-    @Test
-    void incorrectToken_failsAtStartup() {
+    @ParameterizedTest
+    @ValueSource(strings = {"github_git_TestTokenabc357", "ghp_TestTokenabc357"
+//            ,"github_pat_github_pat_TestTokenabc357"
+    })
+    void incorrectToken_failsAtStartup(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN + "=github_git_TestTokenabc357")
+                        COMMITS_GITHUB_TOKEN + "=" + token)
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"invalid_url", ""})
+    @ValueSource(strings = {"invalid_url", "", "http://api", "http://api.github.com/graphql"})
     void blankOrInvalidUrl_failsAtStartup(String url) {
         runner.withPropertyValues(
                         COMMITS_GITHUB_URL + "=" + url,
@@ -78,7 +117,7 @@ class GitHubPropertiesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {GITHUB_TOKEN, "ghp_TestTokenabc357"})
+    @ValueSource(strings = {GITHUB_TOKEN})
     void validUrl_validTokenFormat_succeeds(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,

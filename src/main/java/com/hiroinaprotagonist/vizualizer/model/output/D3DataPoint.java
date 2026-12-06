@@ -1,15 +1,12 @@
 package com.hiroinaprotagonist.vizualizer.model.output;
 
-import lombok.*;
+import lombok.Builder;
 
 import java.time.LocalDate;
 
-@Getter
-@Setter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class D3DataPoint {
-    private Long value;
-    private LocalDate date;
+public record D3DataPoint(
+        Long value,
+        LocalDate date
+) {
 }

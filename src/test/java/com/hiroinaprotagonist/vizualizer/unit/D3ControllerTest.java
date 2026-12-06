@@ -33,11 +33,15 @@ import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-@WebMvcTest(D3Controller.class)
+@WebMvcTest(controllers = D3Controller.class,
+        properties = "commits.frontend.origins=" + FRONTEND_ORIGIN)
 class D3ControllerTest {
+    private static final String INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING =
+            "Internal details to avoid log leaking";
 
     public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
     @Autowired
@@ -49,13 +53,62 @@ class D3ControllerTest {
     private static final String JSON_CALENDAR_200_JSON = "json/calendar_200.json";
 
     @Test
+    void cors_preflight_originAllowed() {
+        //when
+        //then
+        assertThat(mvc.options().uri(CONTROLLER_URL_WITH_USERNAME, KNOWN_USERNAME)
+                .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                .hasStatusOk()
+                .headers().hasValue(
+                        HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+                        FRONTEND_ORIGIN
+                );
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void cors_preflight_otherOriginRejected() {
+        //when
+        //then
+        assertThat(mvc.options().uri(CONTROLLER_URL_WITH_USERNAME, KNOWN_USERNAME)
+                .header(HttpHeaders.ORIGIN, NOT_FRONTEND_ORIGIN)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                .hasStatus(HttpStatus.FORBIDDEN);
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void cors_get_hasAllowOriginHeader() {
+        //given
+        String username = KNOWN_USERNAME;
+        when(service.getCalendarOutput(username)).thenReturn(getD3Output());
+
+        //when
+        MockMvcTester.MockMvcRequestBuilder
+                output = mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username);
+
+        //then
+        assertThat(output
+                .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN))
+                .hasStatusOk()
+                .headers().hasValue(
+                        HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+                        FRONTEND_ORIGIN
+                );
+    }
+
+    @Test
     void getCalendar_Success_KnownUser() {
         //given
         String username = KNOWN_USERNAME;
         D3Output expected = processJsonFile(JSON_CALENDAR_200_JSON, D3Output.class);
 
-        //when
         when(service.getCalendarOutput(username)).thenReturn(expected);
+
+        //when
         MockMvcTester.MockMvcRequestBuilder
                 output = mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username);
 
@@ -129,10 +182,10 @@ class D3ControllerTest {
         //given
         String username = UNKNOWN_USERNAME;
 
-        //when
         when(service.getCalendarOutput(username))
                 .thenThrow(new UnknownUserException(username));
 
+        //when
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.NOT_FOUND)
@@ -145,9 +198,7 @@ class D3ControllerTest {
 
     @Test
     void getCalendar_invalidPath() {
-        //given
         //when
-
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, INVALID_PATH))
                 .hasStatus(HttpStatus.NOT_FOUND)
@@ -155,7 +206,6 @@ class D3ControllerTest {
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource("json/calendar_404_no_resource_found.json"));
 
         verifyNoInteractions(service);
-
     }
 
     static Stream<Exception> upstreamExceptions() {
@@ -190,9 +240,9 @@ class D3ControllerTest {
         //given username
         String username = KNOWN_USERNAME;
 
-        //when
         when(service.getCalendarOutput(username)).thenThrow(e);
 
+        //when
         //then
         assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
                 .hasStatus(HttpStatus.BAD_GATEWAY)
@@ -201,5 +251,36 @@ class D3ControllerTest {
                 .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
 
         verify(service).getCalendarOutput(username);
+    }
+
+    @Test
+    void getCalendar_500_unexpectedException_noDetailsLeaked() {
+        //given username
+        String username = KNOWN_USERNAME;
+
+        when(service.getCalendarOutput(username)).thenThrow(
+                new IllegalStateException(INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING));
+
+        //when
+        //then
+        assertThat(mvc.get().uri(CONTROLLER_URL_WITH_USERNAME, username))
+                .hasStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .isStrictlyEqualTo(new ClassPathResource("json/calendar_500_unexpected.json"));
+
+        verify(service).getCalendarOutput(username);
+    }
+
+    @Test
+    void postCalendar_500_methodNotAllowed() {
+        //when
+        //then
+        assertThat(mvc.post().uri(CONTROLLER_URL_WITH_USERNAME, KNOWN_USERNAME))
+                .hasStatus(HttpStatus.METHOD_NOT_ALLOWED)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .headers().containsHeader(HttpHeaders.ALLOW);
+
+        verifyNoInteractions(service);
     }
 }

@@ -91,16 +91,17 @@ public class TestData {
                 .build();
     }
 
-    public static D3Output getD3Output() {
-        List<D3DataPoint> points = CALENDAR.weeks().stream()
-                .flatMap(w -> w.contributionDays().stream()
-                .map(d -> new D3DataPoint(d.contributionCount(), d.date())))
+    public static List<D3DataPoint> getPoints(Stream<Week> input) {
+        return input.flatMap(w -> w.contributionDays().stream()
+                        .map(d -> new D3DataPoint(
+                                d.contributionCount(), d.date())))
                 .toList();
+    }
 
+    public static D3Output getD3Output() {
+        List<D3DataPoint> points = getPoints(CALENDAR.weeks().stream());
         Long count = getCalendarTotalCommits(CALENDAR.weeks().stream());
-
         D3DataPoint oldest = points.get(0);
-
         D3DataPoint newest = points.get(points.size()-1);
 
         return D3Output.builder()

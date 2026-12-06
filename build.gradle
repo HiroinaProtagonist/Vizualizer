@@ -29,11 +29,13 @@ dependencies {
 	implementation 'org.springframework.graphql:spring-graphql'
 	implementation 'org.springframework.boot:spring-boot-starter-restclient'
 
+	// Source: https://mvnrepository.com/artifact/com.github.ben-manes.caffeine/caffeine
+	implementation "com.github.ben-manes.caffeine:caffeine"
+
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
 
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
