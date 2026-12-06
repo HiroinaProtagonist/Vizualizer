@@ -27,7 +27,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 
-import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
@@ -50,7 +49,7 @@ class D3ControllerTest {
     private static final String JSON_CALENDAR_200_JSON = "json/calendar_200.json";
 
     @Test
-    void getCalendar_Success_KnownUser() throws IOException {
+    void getCalendar_Success_KnownUser() {
         //given
         String username = KNOWN_USERNAME;
         D3Output expected = processJsonFile(JSON_CALENDAR_200_JSON, D3Output.class);
@@ -159,34 +158,35 @@ class D3ControllerTest {
 
     }
 
-    static Stream<Exception> getData() {
+    static Stream<Exception> upstreamExceptions() {
         return Stream.of(
-                        HttpClientErrorException.create(
-                                BAD_CREDENTIALS,
-                                HttpStatus.UNAUTHORIZED,
-                                "Unauthorized",
-                                HttpHeaders.EMPTY,
-                                ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
-                                StandardCharsets.UTF_8),
-                        HttpServerErrorException.create(
-                                HttpStatus.SERVICE_UNAVAILABLE,
-                                "Service Unavailable",
-                                HttpHeaders.EMPTY,
-                                new byte[0],
-                                StandardCharsets.UTF_8),
+                HttpClientErrorException.create(
+                        BAD_CREDENTIALS,
+                        HttpStatus.UNAUTHORIZED,
+                        "Unauthorized",
+                        HttpHeaders.EMPTY,
+                        ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
+                        StandardCharsets.UTF_8),
+                HttpServerErrorException.create(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "Service Unavailable",
+                        HttpHeaders.EMPTY,
+                        new byte[0],
+                        StandardCharsets.UTF_8),
                 //mocked
-                        new FieldAccessException(
-                                mock(ClientGraphQlRequest.class),
-                                mock(ClientGraphQlResponse.class),
-                                mock(ClientResponseField.class)),
-                        new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
-                        new RestClientException("Rest client exception encountered"),
-                        new ResourceAccessException("Unable to access resource")
+                new FieldAccessException(
+                        mock(ClientGraphQlRequest.class),
+                        mock(ClientGraphQlResponse.class),
+                        mock(ClientResponseField.class)),
+                new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
+                new RestClientException("Rest client exception encountered"),
+                new ResourceAccessException("Unable to access resource")
         );
     }
+
     @ParameterizedTest
-    @MethodSource("getData")
-    void getCalendar_upstreamError_KnownUsername(Exception e) {
+    @MethodSource("upstreamExceptions")
+    void getCalendar_upstreamExceptions_KnownUsername(Exception e) {
         //given username
         String username = KNOWN_USERNAME;
 

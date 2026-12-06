@@ -46,10 +46,9 @@ class GitHubCommitsSourceTest {
     void fetch_returnSuccessful_knownUsername() {
         //given
         GitHubRequest.ContributionCalendar expected = getContributionCalendar();
-
-        //when
         fetchGraphQL(KNOWN_USERNAME).thenReturn(expected);
 
+        //when
         //then
         assertThat(source.fetch(KNOWN_USERNAME)).contains(expected);
     }
@@ -57,9 +56,9 @@ class GitHubCommitsSourceTest {
     @Test
     void fetch_nullField_returnsEmpty() {
         //given
-        //when
         fetchGraphQL(KNOWN_USERNAME).thenReturn(null);
 
+        //when
         //then
         assertThat(source.fetch(KNOWN_USERNAME)).isEmpty();
     }
@@ -80,6 +79,8 @@ class GitHubCommitsSourceTest {
 
         fetchGraphQL(KNOWN_USERNAME).thenThrow(exception);
 
+        //when
+        //then
         assertThatThrownBy(() -> source.fetch(KNOWN_USERNAME)).isSameAs(exception);
     }
 }

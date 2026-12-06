@@ -134,8 +134,6 @@ class D3ServiceTest {
         //then
         assertThatThrownBy(() -> service.getCalendarOutput(KNOWN_USERNAME))
                 .isSameAs(exception);
-
-        verify(mapper).toD3(calendar);
     }
 
     @Test

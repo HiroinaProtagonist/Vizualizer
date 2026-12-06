@@ -22,19 +22,20 @@ class GitHubPropertiesTest {
     @EnableConfigurationProperties({GitHubProperties.class})
     static class Config {}
 
-    public static final String COMMITS_GITHUB_TOKEN = "commits.github.token";
-    public static final String COMMITS_GITHUB_URL = "commits.github.url";
+    private static final String COMMITS_GITHUB_TOKEN = "commits.github.token";
+    private static final String COMMITS_GITHUB_URL = "commits.github.url";
 
-    public static final String CORRECT_GITHUB_TOKEN_PROPERTY =
-            COMMITS_GITHUB_TOKEN+"=github_pat_TestTokenabc357";
-    public static final String CORRECT_GITHUB_URL_PROPERTY =
-            COMMITS_GITHUB_URL+"="+GITHUB_URL;
+    private static final String CORRECT_GITHUB_TOKEN_PROPERTY =
+            COMMITS_GITHUB_TOKEN + "=" + GITHUB_TOKEN;
+
+    private static final String CORRECT_GITHUB_URL_PROPERTY =
+            COMMITS_GITHUB_URL + "=" + GITHUB_URL;
 
     @Test
     void missingToken_failsAtStartup() {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN+"=${GITHUB_TOKEN_NOT_SET_TO_TEST_FAILURE:}")
+                        COMMITS_GITHUB_TOKEN + "=${GITHUB_TOKEN_NOT_SET_TO_TEST_FAILURE:}")
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
@@ -42,46 +43,46 @@ class GitHubPropertiesTest {
     @Test
     void unconvertedPlaceholder_failsAtStartup() {
         runner.withPropertyValues(
-                CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN+"=${GITHUB_TOKEN_UNSET_TO_TEST_FAILURE_NO_EMPTY_VALUE}")
+                        CORRECT_GITHUB_URL_PROPERTY,
+                        COMMITS_GITHUB_TOKEN + "=${GITHUB_TOKEN_UNSET_TO_TEST_FAILURE_NO_EMPTY_VALUE}")
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
     @Test
-    void IncorrectToken_failsAtStartup() {
+    void incorrectToken_failsAtStartup() {
         runner.withPropertyValues(
-                CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN+"=github_git_TestTokenabc357")
+                        CORRECT_GITHUB_URL_PROPERTY,
+                        COMMITS_GITHUB_TOKEN + "=github_git_TestTokenabc357")
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"invalid_url", ""})
-    void BlankOrInvalidUrl_failsAtStartup(String url) {
+    @ValueSource(strings = {"invalid_url", ""})
+    void blankOrInvalidUrl_failsAtStartup(String url) {
         runner.withPropertyValues(
-                        COMMITS_GITHUB_URL+"="+url,
+                        COMMITS_GITHUB_URL + "=" + url,
                         CORRECT_GITHUB_TOKEN_PROPERTY)
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"https://api.github.com/graphql", "https://api"})
+    @ValueSource(strings = {"https://api.github.com/graphql", "https://api"})
     void validUrlFormat_validToken_succeeds(String url) {
         runner.withPropertyValues(
-                COMMITS_GITHUB_URL+"="+url,
-                    CORRECT_GITHUB_TOKEN_PROPERTY)
+                        COMMITS_GITHUB_URL + "=" + url,
+                        CORRECT_GITHUB_TOKEN_PROPERTY)
                 .run(context -> assertThat(context).hasNotFailed());
     }
 
     @ParameterizedTest
-    @ValueSource(strings={GITHUB_TOKEN, "ghp_TestTokenabc357"})
+    @ValueSource(strings = {GITHUB_TOKEN, "ghp_TestTokenabc357"})
     void validUrl_validTokenFormat_succeeds(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN+"="+token)
+                        COMMITS_GITHUB_TOKEN + "=" + token)
                 .run(context -> assertThat(context).hasNotFailed());
     }
 }

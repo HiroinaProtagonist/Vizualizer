@@ -3,19 +3,19 @@ package com.hiroinaprotagonist.vizualizer.util;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
 
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TestDataTest {
 
     @Test
     void calendarDeserializesCorrectly() {
-        //given
-        GitHubRequest.ContributionCalendar calendar = getCalendarFromJson();
+        //when
+        GitHubRequest.ContributionCalendar calendar = getContributionCalendar();
 
         GitHubRequest.ContributionDay firstDay = getFirstDay(calendar);
         GitHubRequest.ContributionDay lastDay = getLastDay(calendar);
@@ -23,8 +23,8 @@ class TestDataTest {
         //then
         assertThat(calendar.totalContributions()).isEqualTo(TOTAL_COMMITS);
 
-        assertEquals(NEWEST_DATE_POINTS, lastDay.contributionCount());
-        assertEquals(NEWEST_DATE, lastDay.date());
+        assertThat(lastDay.contributionCount()).isEqualTo(NEWEST_DATE_POINTS);
+        assertThat(lastDay.date()).isEqualTo(NEWEST_DATE);
 
         assertThat(firstDay.contributionCount()).isEqualTo(OLDEST_DATE_POINTS);
         assertThat(firstDay.date()).isEqualTo(OLDEST_DATE);
@@ -34,14 +34,16 @@ class TestDataTest {
     void buildUnsortedCalendarBuildsExpectedCalendar() {
         //when
         GitHubRequest.ContributionCalendar calendar = buildUnsortedContributionCalendar();
+        List<GitHubRequest.ContributionDay> reversedWeek =
+                calendar.weeks().get(2).contributionDays();
 
         GitHubRequest.ContributionDay firstDay = getFirstDay(calendar);
         GitHubRequest.ContributionDay lastDay = getLastDay(calendar);
 
         //then
-        assertEquals(getCalendarTotalCommits(calendar.weeks().stream()),
-                calendar.totalContributions());
-        assertEquals(FIRST_UNSORTED_CALENDAR_DATE, firstDay.date());
-        assertEquals(LAST_UNSORTED_CALENDAR_DATE, lastDay.date());
+        assertThat(reversedWeek).extracting(GitHubRequest.ContributionDay::date)
+                .isSortedAccordingTo(Comparator.reverseOrder());
+        assertThat(firstDay.date()).isEqualTo(FIRST_UNSORTED_CALENDAR_DATE);
+        assertThat(lastDay.date()).isEqualTo(LAST_UNSORTED_CALENDAR_DATE);
     }
 }

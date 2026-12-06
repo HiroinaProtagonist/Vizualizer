@@ -22,12 +22,11 @@ import static com.hiroinaprotagonist.vizualizer.util.TestConstants.BAD_CREDENTIA
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GitHubHealthIndicatorTest {
-    public static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;
+    private static final Integer RATE_LIMIT_SUCCESSFUL_TEST_VALUE = 4_999;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private HttpSyncGraphQlClient client;
@@ -46,7 +45,6 @@ class GitHubHealthIndicatorTest {
         Health health = indicator.health();
 
         //then
-        assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.UP);
         assertThat(health.getDetails())
                 .containsExactly(entry(RATE_LIMIT_REMAINING_PATH,
@@ -64,7 +62,6 @@ class GitHubHealthIndicatorTest {
         Health health = indicator.health();
 
         //then
-        assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.UNKNOWN);
         assertThat(health.getDetails())
                 .containsExactly(entry(REASON, RATE_LIMIT_MISSING));
@@ -82,17 +79,14 @@ class GitHubHealthIndicatorTest {
         Health health = indicator.health();
 
         //then
-        assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.DOWN);
         assertThat(health.getDetails())
                 .containsExactly(entry(REASON,
                         ResourceAccessException.class.getSimpleName()));
-
     }
 
     @Test
     void down_whenUpstreamError_noMessageLeak_httpClientErrorException_unauthorized() {
-
         //given
         HttpClientErrorException exception = HttpClientErrorException.create(
                 BAD_CREDENTIALS,
@@ -107,13 +101,12 @@ class GitHubHealthIndicatorTest {
                 .toEntity(Integer.class))
                 .thenThrow(exception);
 
+        //when
         Health health = indicator.health();
 
         //then
-        assertNotNull(health);
         assertThat(health.getStatus()).isEqualTo(Status.DOWN);
         assertThat(health.getDetails())
                 .containsExactly(entry(REASON, "Unauthorized"));
-
     }
 }

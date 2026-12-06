@@ -31,11 +31,7 @@ public class DeserializationHelper {
     }
 
     private <T> T doMapping(String filepath, String jsonPointer, JavaType type) {
-        try (InputStream input = DeserializationHelper.class.getResourceAsStream(filepath)) {
-            if (input == null) {
-                throw new IllegalArgumentException("Not found: " + filepath);
-            }
-
+        try (InputStream input = new ClassPathResource(filepath).getInputStream()) {
             JsonNode node = MAPPER.readTree(input).at(jsonPointer);
 
             if(node.isMissingNode()) {
@@ -50,10 +46,12 @@ public class DeserializationHelper {
         }
     }
 
-    public static <T> T processJsonFile(String filepath, Class<T> type ) throws IOException {
-        //jackson
+    public static <T> T processJsonFile(String filepath, Class<T> type ) {
         try (InputStream input = new ClassPathResource(filepath).getInputStream()) {
             return MAPPER.readValue(input, type);
+
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }

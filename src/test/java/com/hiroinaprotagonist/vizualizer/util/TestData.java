@@ -1,6 +1,5 @@
 package com.hiroinaprotagonist.vizualizer.util;
 
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionDay;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.Week;
@@ -17,16 +16,12 @@ import static com.hiroinaprotagonist.vizualizer.util.TestConstants.TOTAL_COMMITS
 
 public class TestData {
 
-    public static ContributionCalendar getCalendarFromJson() {
+    public static ContributionCalendar getContributionCalendar() {
         return DeserializationHelper.load(
-                "/json/GitHubSampleCommits.json",
+                "json/GitHubSampleCommits.json",
                 "/data/user/contributionsCollection/contributionCalendar",
                 ContributionCalendar.class
         );
-    }
-
-    public static ContributionCalendar getContributionCalendar() {
-        return getCalendarFromJson();
     }
 
     private static final ContributionCalendar CALENDAR = getContributionCalendar();
@@ -41,7 +36,8 @@ public class TestData {
         //Test sorting with unsorted week and day data
         Week reversedWeek = Week.builder().contributionDays(reversedDays).build();
 
-        List<Week> weeks = List.of(getWeek(lastWeekIndex),
+        List<Week> weeks = List.of(
+                getWeek(lastWeekIndex),
                 getWeek(lastWeekIndex-1),
                 reversedWeek,
                 getWeek(1),
@@ -60,14 +56,15 @@ public class TestData {
     }
 
     public static ContributionDay getLastDay(ContributionCalendar calendar) {
-        return calendar.weeks().get(calendar.weeks().size()-1)
-                .contributionDays().get(calendar.weeks().get(calendar.weeks().size()-1)
-                        .contributionDays().size()-1);
+        List<ContributionDay> lastWeekdays = calendar.weeks()
+                .get(calendar.weeks().size()-1).contributionDays();
+
+        return lastWeekdays.get(lastWeekdays.size()-1);
     }
 
     public static Long getCalendarTotalCommits(Stream<Week> input) {
         return input.flatMap(c -> c.contributionDays().stream())
-                .mapToLong(GitHubRequest.ContributionDay::contributionCount)
+                .mapToLong(ContributionDay::contributionCount)
                 .sum();
     }
 
@@ -95,14 +92,12 @@ public class TestData {
     }
 
     public static D3Output getD3Output() {
-        ContributionCalendar calendar = CALENDAR;
-
-        List<D3DataPoint> points = calendar.weeks().stream()
+        List<D3DataPoint> points = CALENDAR.weeks().stream()
                 .flatMap(w -> w.contributionDays().stream()
                 .map(d -> new D3DataPoint(d.contributionCount(), d.date())))
                 .toList();
 
-        Long count = getCalendarTotalCommits(calendar.weeks().stream());
+        Long count = getCalendarTotalCommits(CALENDAR.weeks().stream());
 
         D3DataPoint oldest = points.get(0);
 

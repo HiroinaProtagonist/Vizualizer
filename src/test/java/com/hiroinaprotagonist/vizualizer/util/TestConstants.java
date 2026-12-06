@@ -31,7 +31,7 @@ public class TestConstants {
 
     public static final Long TOTAL_COMMITS = 238L;
 
-    public static final String BAD_CREDENTIALS =  "Bad credentials";
+    public static final String BAD_CREDENTIALS = "Bad credentials";
 
     public static final LocalDate FIRST_UNSORTED_CALENDAR_DATE
             = LocalDate.of(2026, 11, 15);
