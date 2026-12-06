@@ -13,15 +13,15 @@ import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class GitHubToD3MapperTest {
     private final GitHubToD3Mapper mapper = new GitHubToD3Mapper();
 
-    //Case represents a programming error in the graphql query sent to remote api
-    //Non-null graphql schema violation results in null data.user and
-    //errors re query violation -> FieldAccessException -> 502 Bad Gateway
+    //D3Service passes contents of Optional from fetch to toD3 and cannot pass null.
+    //A null would be from a bug resulting in a direct call to
+    //toD3(x goes to null) from elsewhere in the application.
+    //Graphql schema violation ->
+    //  null data.user + errors -> FieldAccessException -> 502 Bad Gateway
     @Test
     void nullInput_expectedMessage() {
         //when
@@ -40,7 +40,7 @@ class GitHubToD3MapperTest {
                 .containsExactly(OLDEST_DATE_POINTS, OLDEST_DATE);
 
         assertThat(last).extracting(D3DataPoint::getValue, D3DataPoint::getDate)
-                        .containsExactly(NEWEST_DATE_POINTS, NEWEST_DATE);
+                .containsExactly(NEWEST_DATE_POINTS, NEWEST_DATE);
 
         assertThat(points).extracting(D3DataPoint::getDate).isSorted();
 
