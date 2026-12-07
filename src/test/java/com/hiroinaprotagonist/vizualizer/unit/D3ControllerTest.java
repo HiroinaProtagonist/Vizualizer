@@ -31,6 +31,8 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
 
+import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.NOSNIFF;
+import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.X_CONTENT_TYPE_OPTIONS;
 import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
@@ -118,6 +120,7 @@ class D3ControllerTest {
         assertThat(output)
                 .hasStatus(HttpStatus.OK)
                 .hasContentType(MediaType.APPLICATION_JSON)
+                .hasHeader(X_CONTENT_TYPE_OPTIONS, NOSNIFF)
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource(JSON_CALENDAR_200_JSON));
 
         verify(service).getCalendarOutput(username);
@@ -140,7 +143,7 @@ class D3ControllerTest {
         assertThat(output)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .hasHeader("X-Content-Type-Options", "nosniff")
+                .hasHeader(X_CONTENT_TYPE_OPTIONS, NOSNIFF)
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource(jsonTestFilename));
 
         verifyNoInteractions(service);
@@ -158,7 +161,7 @@ class D3ControllerTest {
         assertThat(mvc.get().uri(URI.create("/api/github/calendar/" + username)))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .hasHeader("X-Content-Type-Options", "nosniff")
+                .hasHeader(X_CONTENT_TYPE_OPTIONS, NOSNIFF)
                 .bodyJson()
                 .isStrictlyEqualTo(
                         new ClassPathResource(jsonTestFilename));

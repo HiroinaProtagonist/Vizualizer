@@ -1,7 +1,6 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.GitHubProperties;
-import org.apache.el.parser.Token;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,6 +14,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Objects;
 
+import static com.hiroinaprotagonist.vizualizer.config.GitHubProperties.INVALID_INPUT_PROVIDED_VALID_AUTH_INPUT_REQUIRED;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_TOKEN;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +37,7 @@ class GitHubPropertiesTest {
             COMMITS_GITHUB_URL + "=" + GITHUB_URL;
 
     @Test
-    void toString_startupFailureDoesNotLeakToken() {
+    void toString_masksToken_startupFailureDoesNotLeakToken() {
         //when
         //then
         assertThat(new GitHubProperties(GITHUB_URL, GITHUB_TOKEN).toString())
@@ -53,7 +53,7 @@ class GitHubPropertiesTest {
         //when
         //then
         runner.withPropertyValues(
-                        CORRECT_GITHUB_TOKEN_PROPERTY,
+                        CORRECT_GITHUB_URL_PROPERTY,
                         COMMITS_GITHUB_TOKEN + "=" + invalidToken)
                 .run(context -> {
                     assertThat(context).hasFailed()
@@ -63,7 +63,9 @@ class GitHubPropertiesTest {
                     Objects.requireNonNull(
                             context.getStartupFailure())
                             .printStackTrace(new PrintWriter(trace));
-                    assertThat(trace.toString()).doesNotContain(invalidToken);
+                    assertThat(trace.toString())
+                            .contains(INVALID_INPUT_PROVIDED_VALID_AUTH_INPUT_REQUIRED)
+                            .doesNotContain(invalidToken);
                 });
     }
 
@@ -87,8 +89,7 @@ class GitHubPropertiesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"github_git_TestTokenabc357", "ghp_TestTokenabc357"
-//            ,"github_pat_github_pat_TestTokenabc357"
-    })
+            , "github_pat_", "github_pata", "github_pat_abc def", "\"github_pat_abc357\""})
     void incorrectToken_failsAtStartup(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
@@ -117,7 +118,7 @@ class GitHubPropertiesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {GITHUB_TOKEN})
+    @ValueSource(strings = {GITHUB_TOKEN, "github_pat_abcde"})
     void validUrl_validTokenFormat_succeeds(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,

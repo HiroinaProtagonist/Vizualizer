@@ -21,6 +21,9 @@ import java.net.URI;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 public class RejectPathParametersFilter extends OncePerRequestFilter {
+    public static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+    public static final String NOSNIFF = "nosniff";
+
     //Rejects ";" to prevent incorrect path handling
     private final ObjectMapper objectMapper;
     public static final String REJECTED_FOR_INVALID_FORMAT_PROVIDED_FOR_USERNAME
@@ -30,7 +33,7 @@ public class RejectPathParametersFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
                                     FilterChain chain) throws ServletException, IOException {
         //set header in all filtered responses
-        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(X_CONTENT_TYPE_OPTIONS, NOSNIFF);
 
         if (req.getRequestURI().indexOf(';') >= 0) {
             ProblemDetail problemDetail = ProblemDetail

@@ -50,7 +50,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //502
     @ExceptionHandler({GraphQlClientException.class, RestClientException.class})
     ProblemDetail upstreamError(Exception e) {
-        log.debug("Upstream failure from GitHub API: ", e);
+        log.warn("Upstream failure from GitHub API: ", e);
+        log.debug("Upstream failure detail: ", e);
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);

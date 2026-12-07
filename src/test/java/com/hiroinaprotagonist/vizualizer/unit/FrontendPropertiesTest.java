@@ -32,6 +32,14 @@ class FrontendPropertiesTest {
 
     }
 
+    @Test
+    void startupSucceeds_multipleOrigins() {
+        runner.withPropertyValues(COMMITS_FRONTEND_ORIGINS + "="
+                        + FRONTEND_ORIGIN + "," + NOT_FRONTEND_ORIGIN)
+                .run(context -> assertThat(context).hasNotFailed());
+
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "not-a-url"})
     void startupFails_emptyOrInvalidProperty(String origin) {
