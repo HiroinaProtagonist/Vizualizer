@@ -23,6 +23,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public static final String ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM
             = "Error retrieving commit data from upstream";
     public static final String UNEXPECTED_ERROR = "Unexpected error";
+    public static final String UPSTREAM_FAILURE_DETAIL = "Upstream failure detail";
+    public static final String UPSTREAM_FAILURE_FROM_GIT_HUB_API = "Upstream failure from GitHub API ";
 
     //404 - @ExceptionHandler(NoResourceFoundException.class)
     @Override
@@ -50,8 +52,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //502
     @ExceptionHandler({GraphQlClientException.class, RestClientException.class})
     ProblemDetail upstreamError(Exception e) {
-        log.warn("Upstream failure from GitHub API: ", e);
-        log.debug("Upstream failure detail: ", e);
+        log.warn(UPSTREAM_FAILURE_FROM_GIT_HUB_API + "{}", e.toString());
+        log.debug(UPSTREAM_FAILURE_DETAIL, e);
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
@@ -67,7 +69,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //500 - catch all other exceptions and generate log
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpectedError(Exception e) {
-        log.error("Unhandled exception: ", e);
+        log.error("Unhandled exception", e);
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR
         );

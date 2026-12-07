@@ -5,10 +5,13 @@ import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.graphql.GraphQlRequest;
@@ -33,6 +36,8 @@ import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.NOSNIFF;
 import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.X_CONTENT_TYPE_OPTIONS;
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_FAILURE_DETAIL;
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_FAILURE_FROM_GIT_HUB_API;
 import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
@@ -40,7 +45,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @WebMvcTest(controllers = D3Controller.class,
-        properties = "commits.frontend.origins=" + FRONTEND_ORIGIN)
+        properties = {
+                "commits.frontend.origins=" + FRONTEND_ORIGIN,
+                "logging.level.com.hiroinaprotagonist.vizualizer.exceptions=INFO"
+        })
 class D3ControllerTest {
     private static final String INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING =
             "Internal details to avoid log leaking";
@@ -127,9 +135,9 @@ class D3ControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({KNOWN_USERNAME_SEMICOLON+",json/calendar_400_valid_user_with_semicolon.json",
-            UNKNOWN_USERNAME_SEMICOLON+",json/calendar_400_unknown_user_with_semicolon.json",
-            INVALID_USERNAME_SEMICOLON+",json/calendar_400_invalid_user_with_semicolon.json"})
+    @CsvSource({KNOWN_USERNAME_SEMICOLON + ",json/calendar_400_valid_user_with_semicolon.json",
+            UNKNOWN_USERNAME_SEMICOLON + ",json/calendar_400_unknown_user_with_semicolon.json",
+            INVALID_USERNAME_SEMICOLON + ",json/calendar_400_invalid_user_with_semicolon.json"})
     void getCalendar_knownUser_unknownUser_invalidUser_semicolon(
             String username, String jsonTestFilename) {
         //filter catches semicolon
@@ -241,9 +249,10 @@ class D3ControllerTest {
         );
     }
 
+    @ExtendWith(OutputCaptureExtension.class)
     @ParameterizedTest
     @MethodSource("upstreamExceptions")
-    void getCalendar_upstreamExceptions_KnownUsername(Exception e) {
+    void getCalendar_upstreamExceptions_KnownUsername(Exception e, CapturedOutput logs) {
         //given username
         String username = KNOWN_USERNAME;
 
@@ -255,7 +264,13 @@ class D3ControllerTest {
                 .hasStatus(HttpStatus.BAD_GATEWAY)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .isStrictlyEqualTo(new ClassPathResource("json/calendar_502_bad_gateway.json"));
+                .isStrictlyEqualTo(new ClassPathResource(
+                        "json/calendar_502_bad_gateway.json"));
+
+        assertThat(logs.getOut())
+                .contains(WARN, UPSTREAM_FAILURE_FROM_GIT_HUB_API + e.toString())
+                .doesNotContain("\tat ");   //no stack trace in INFO log
+
 
         verify(service).getCalendarOutput(username);
     }

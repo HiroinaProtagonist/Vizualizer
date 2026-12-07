@@ -3,6 +3,8 @@ package com.hiroinaprotagonist.vizualizer.util;
 import java.time.LocalDate;
 
 public class TestConstants {
+    public static final String WARN = "WARN";
+
     public static final String FRONTEND_ORIGIN = "https://frontend.example";
     public static final String NOT_FRONTEND_ORIGIN = "https://other.example";
 
