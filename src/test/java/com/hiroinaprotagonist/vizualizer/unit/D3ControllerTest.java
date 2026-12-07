@@ -98,6 +98,8 @@ class D3ControllerTest {
                         HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
                         FRONTEND_ORIGIN
                 );
+
+        verify(service).getCalendarOutput(username);
     }
 
     @Test
@@ -138,6 +140,7 @@ class D3ControllerTest {
         assertThat(output)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .hasHeader("X-Content-Type-Options", "nosniff")
                 .bodyJson().isStrictlyEqualTo(new ClassPathResource(jsonTestFilename));
 
         verifyNoInteractions(service);
@@ -155,6 +158,7 @@ class D3ControllerTest {
         assertThat(mvc.get().uri(URI.create("/api/github/calendar/" + username)))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .hasHeader("X-Content-Type-Options", "nosniff")
                 .bodyJson()
                 .isStrictlyEqualTo(
                         new ClassPathResource(jsonTestFilename));
@@ -273,7 +277,7 @@ class D3ControllerTest {
     }
 
     @Test
-    void postCalendar_500_methodNotAllowed() {
+    void postCalendar_405_methodNotAllowed() {
         //when
         //then
         assertThat(mvc.post().uri(CONTROLLER_URL_WITH_USERNAME, KNOWN_USERNAME))

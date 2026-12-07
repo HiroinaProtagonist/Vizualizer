@@ -1,6 +1,7 @@
 package com.hiroinaprotagonist.vizualizer.unit;
 
 import com.hiroinaprotagonist.vizualizer.config.cors.FrontendProperties;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -33,11 +34,16 @@ class FrontendPropertiesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "not-a-url"})
-    void startupFails_emptyOrMissingProperty(String origin) {
+    void startupFails_emptyOrInvalidProperty(String origin) {
         runner.withPropertyValues(
                         COMMITS_FRONTEND_ORIGINS + "=" + origin)
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
 
+    @Test
+    void startupFails_missingProperty() {
+        runner.run(context -> assertThat(context).hasFailed()
+                .getFailure().rootCause().isInstanceOf(BindValidationException.class));
+    }
 }
