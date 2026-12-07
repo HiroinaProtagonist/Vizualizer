@@ -37,7 +37,7 @@ class GitHubPropertiesTest {
             COMMITS_GITHUB_URL + "=" + GITHUB_URL;
 
     @Test
-    void toString_masksToken_startupFailureDoesNotLeakToken() {
+    void toString_masksToken() {
         //when
         //then
         assertThat(new GitHubProperties(GITHUB_URL, GITHUB_TOKEN).toString())
@@ -46,7 +46,7 @@ class GitHubPropertiesTest {
     }
 
     @Test
-    void invalidToken_startupFailureDoesNotLeakToken() {
+    void invalidToken_startupFailure_DoesNotLeakToken() {
         //given
         String invalidToken = "github_git_TestTokenabc357";
 
@@ -89,7 +89,8 @@ class GitHubPropertiesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"github_git_TestTokenabc357", "ghp_TestTokenabc357"
-            , "github_pat_", "github_pata", "github_pat_abc def", "\"github_pat_abc357\""})
+            , "github_pat_", "github_pata", "github_pat_abc def",
+            "\"github_pat_abc357\"", "github_pat_abc-def"})
     void incorrectToken_failsAtStartup(String token) {
         runner.withPropertyValues(
                         CORRECT_GITHUB_URL_PROPERTY,
