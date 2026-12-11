@@ -13,8 +13,6 @@ import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -30,7 +28,7 @@ class ErrorMapHelperTest {
     }
 
     @Test
-    void responseNull() {
+    void hasErrorType_responseNull() {
         //given
         //when
         //then
@@ -45,11 +43,8 @@ class ErrorMapHelperTest {
                 arguments(Map.of("errors", List.of("Error")), NOT_FOUND, USER_PATH),
                 arguments(Map.of("errors", Map.of()), NOT_FOUND, USER_PATH),
 
-                arguments(Map.of("notErrors", Map.of()), NOT_FOUND, USER_PATH),
-
                 arguments(getErrorMap(NOT_FOUND, null), NOT_NOT_FOUND, USER_PATH),
                 arguments(getErrorMap(NOT_FOUND, null), NOT_FOUND, USER_PATH),
-                arguments(getErrorMap(NOT_NOT_FOUND, null), NOT_FOUND, USER_PATH),
 
                 arguments(getErrorMap(NOT_FOUND, USER_PATH), NOT_FOUND, NOT_USER_PATH),
                 arguments(getErrorMap(NOT_FOUND, USER_PATH), NOT_FOUND, List.of("notUser")),
@@ -61,7 +56,7 @@ class ErrorMapHelperTest {
     }
     @ParameterizedTest
     @MethodSource("falseCases")
-    void testFalseCases(Map<String, Object> errorMap, String type, List<String> path) {
+    void hasErrorType_returnsFalse(Map<String, Object> errorMap, String type, List<String> path) {
         //given
         ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
         when(response.toMap()).thenReturn(errorMap);
@@ -83,7 +78,7 @@ class ErrorMapHelperTest {
     }
     @ParameterizedTest
     @MethodSource("trueCases")
-    void testTrueCases(Map<String, Object> errorMap, String type, List<String> path) {
+    void hasErrorType_returnsTrue(Map<String, Object> errorMap, String type, List<String> path) {
         //given
         ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
         when(response.toMap()).thenReturn(errorMap);

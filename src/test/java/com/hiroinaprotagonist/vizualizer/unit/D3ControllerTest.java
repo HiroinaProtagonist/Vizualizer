@@ -16,10 +16,8 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.graphql.client.ClientGraphQlRequest;
-import org.springframework.graphql.client.ClientGraphQlResponse;
-import org.springframework.graphql.client.ClientResponseField;
-import org.springframework.graphql.client.FieldAccessException;
+import org.springframework.graphql.GraphQlRequest;
+import org.springframework.graphql.client.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -73,15 +71,14 @@ class D3ControllerTest {
                 HttpClientErrorException.create(status, status.getReasonPhrase(),
                         headers, new byte[0], StandardCharsets.UTF_8)
                 : HttpServerErrorException.create(status, status.getReasonPhrase(),
-                        headers, new byte[0], StandardCharsets.UTF_8);
+                headers, new byte[0], StandardCharsets.UTF_8);
     }
-
 
 
     //Map - name, value
     private static HttpHeaders headers(Map<String, String> map) {
         HttpHeaders headers = new HttpHeaders();
-        map.forEach((k,v) -> headers.add(k, v));
+        map.forEach((k, v) -> headers.add(k, v));
         return headers;
     }
 
@@ -181,8 +178,8 @@ class D3ControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({INVALID_USERNAME_CODED_SEMICOLON+",json/calendar_400_invalid_user_with_coded_semicolon.json",
-            UNKNOWN_USERNAME_CODED_SEMICOLON+",json/calendar_400_unknown_user_with_coded_semicolon.json"})
+    @CsvSource({INVALID_USERNAME_CODED_SEMICOLON + ",json/calendar_400_invalid_user_with_coded_semicolon.json",
+            UNKNOWN_USERNAME_CODED_SEMICOLON + ",json/calendar_400_unknown_user_with_coded_semicolon.json"})
     void getCalendar_invalidUser_invalidFormat_CodedSemicolonInInput(String username, String jsonTestFilename) {
         //HandlerMethodValidationException - regex catches
         //given parameterized username
@@ -276,13 +273,13 @@ class D3ControllerTest {
                         ERROR, LOG_GITHUB_REJECTED_TOKEN + ": status=403"),
 
                 arguments(httpException(HttpStatus.FORBIDDEN,
-                        headers(Map.of(RATE_LIMIT_REMAINING_HEADER, "0"))),
-                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403"),
+                                headers(Map.of(RATE_LIMIT_REMAINING_HEADER, "0"))),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403, retryAfter=null"),
 
                 arguments(httpException(HttpStatus.FORBIDDEN,
-                        headers(Map.of(HttpHeaders.RETRY_AFTER, "1797024695",
-                                RATE_LIMIT_REMAINING_HEADER, "4998"))),
-                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403"),
+                                headers(Map.of(HttpHeaders.RETRY_AFTER, "90",
+                                        RATE_LIMIT_REMAINING_HEADER, "-1"))),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403, retryAfter=90"),
 
                 arguments(httpException(HttpStatus.FORBIDDEN,
                                 null),
@@ -301,20 +298,25 @@ class D3ControllerTest {
 
                 arguments(new ResourceAccessException(I_O_ERROR_ON_POST_REQUEST,
                         new SocketTimeoutException(READ_TIMED_OUT)), WARN, LOG_GITHUB_UNREACHABLE
-                                + ": java.net.SocketTimeoutException: " + READ_TIMED_OUT),
+                        + ": java.net.SocketTimeoutException: " + READ_TIMED_OUT),
+
+                arguments(new GraphQlTransportException(
+                                "error message", null, mock(GraphQlRequest.class)),
+                        WARN, LOG_UPSTREAM_FAILURE_GITHUB +
+                                ": org.springframework.graphql.client.GraphQlTransportException"),
 
                 arguments(getGraphQlRateLimitedException(),
                         WARN, LOG_RATE_LIMIT_REACHED + ": graphql"),
 
                 arguments(getFieldAccessException_notGraphQlRateLimitedException(),
                         WARN, LOG_UPSTREAM_FAILURE_GITHUB
-                                + ": org.springframework.graphql.client.FieldAccessException" ),
+                                + ": org.springframework.graphql.client.FieldAccessException"),
 
                 arguments(new RestClientException(UNEXPECTED_UPSTREAM_RESPONSE),
                         WARN, LOG_UPSTREAM_FAILURE_GITHUB
                                 + ": org.springframework.web.client.RestClientException: " +
                                 UNEXPECTED_UPSTREAM_RESPONSE)
-                                );
+        );
     }
 
     @ExtendWith(OutputCaptureExtension.class)
