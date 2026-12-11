@@ -7,5 +7,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 @EnableCaching
 public class CacheConfig {
+    public static final String CALENDAR = "calendar";
 
 }

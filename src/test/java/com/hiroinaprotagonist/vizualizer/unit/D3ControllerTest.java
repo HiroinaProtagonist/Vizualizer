@@ -4,9 +4,11 @@ import com.hiroinaprotagonist.vizualizer.controller.D3Controller;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,34 +16,33 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.graphql.GraphQlRequest;
 import org.springframework.graphql.client.ClientGraphQlRequest;
 import org.springframework.graphql.client.ClientGraphQlResponse;
 import org.springframework.graphql.client.ClientResponseField;
 import org.springframework.graphql.client.FieldAccessException;
-import org.springframework.graphql.client.GraphQlClientException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.*;
 
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.NOSNIFF;
 import static com.hiroinaprotagonist.vizualizer.config.web.RejectPathParametersFilter.X_CONTENT_TYPE_OPTIONS;
-import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_FAILURE_DETAIL;
-import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.UPSTREAM_FAILURE_FROM_GIT_HUB_API;
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.*;
 import static com.hiroinaprotagonist.vizualizer.util.DeserializationHelper.processJsonFile;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getD3Output;
+import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.*;
 
 @WebMvcTest(controllers = D3Controller.class,
@@ -50,10 +51,10 @@ import static org.mockito.Mockito.*;
                 "logging.level.com.hiroinaprotagonist.vizualizer.exceptions=INFO"
         })
 class D3ControllerTest {
-    private static final String INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING =
-            "Internal details to avoid log leaking";
-
     public static final String CONTROLLER_URL_WITH_USERNAME = "/api/github/calendar/{username}";
+    public static final String UNEXPECTED_UPSTREAM_RESPONSE = "Unexpected upstream response";
+    public static final String I_O_ERROR_ON_POST_REQUEST = "I/O error on POST request";
+    public static final String READ_TIMED_OUT = "Read timed out";
     @Autowired
     private MockMvcTester mvc;
 
@@ -61,6 +62,28 @@ class D3ControllerTest {
     private D3Service service;
 
     private static final String JSON_CALENDAR_200_JSON = "json/calendar_200.json";
+
+    private static final String INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING =
+            "Internal details to avoid log leaking";
+
+    private static final String STACK_DELIMITER = "\tat ";
+
+    private static HttpStatusCodeException httpException(HttpStatus status, HttpHeaders headers) {
+        return status.is4xxClientError() ?
+                HttpClientErrorException.create(status, status.getReasonPhrase(),
+                        headers, new byte[0], StandardCharsets.UTF_8)
+                : HttpServerErrorException.create(status, status.getReasonPhrase(),
+                        headers, new byte[0], StandardCharsets.UTF_8);
+    }
+
+
+
+    //Map - name, value
+    private static HttpHeaders headers(Map<String, String> map) {
+        HttpHeaders headers = new HttpHeaders();
+        map.forEach((k,v) -> headers.add(k, v));
+        return headers;
+    }
 
     @Test
     void cors_preflight_originAllowed() {
@@ -223,36 +246,82 @@ class D3ControllerTest {
         verifyNoInteractions(service);
     }
 
-    static Stream<Exception> upstreamExceptions() {
+    private static FieldAccessException getGraphQlRateLimitedException() {
+        ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
+        when(response.toMap()).thenReturn(Map.of("errors",
+                List.of(Map.of("type", "RATE_LIMITED",
+                        "message", "API rate limit exceeded"))));
+
+        return new FieldAccessException(mock(ClientGraphQlRequest.class), response,
+                mock(ClientResponseField.class));
+    }
+
+    private static FieldAccessException
+    getFieldAccessException_notGraphQlRateLimitedException() {
+        ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
+        when(response.toMap()).thenReturn(Map.of("errors",
+                List.of(Map.of("type", "NOT_RATE_LIMITED",
+                        "message", "not limited"))));
+
+        return new FieldAccessException(mock(ClientGraphQlRequest.class), response,
+                mock(ClientResponseField.class));
+    }
+
+    static Stream<Arguments> upstreamExceptions() {
         return Stream.of(
-                HttpClientErrorException.create(
-                        BAD_CREDENTIALS,
-                        HttpStatus.UNAUTHORIZED,
-                        "Unauthorized",
-                        HttpHeaders.EMPTY,
-                        ("{\"message\":\"" + BAD_CREDENTIALS + "\"}").getBytes(),
-                        StandardCharsets.UTF_8),
-                HttpServerErrorException.create(
-                        HttpStatus.SERVICE_UNAVAILABLE,
-                        "Service Unavailable",
-                        HttpHeaders.EMPTY,
-                        new byte[0],
-                        StandardCharsets.UTF_8),
-                //mocked
-                new FieldAccessException(
-                        mock(ClientGraphQlRequest.class),
-                        mock(ClientGraphQlResponse.class),
-                        mock(ClientResponseField.class)),
-                new GraphQlClientException("message", null, mock(GraphQlRequest.class)),
-                new RestClientException("Rest client exception encountered"),
-                new ResourceAccessException("Unable to access resource")
-        );
+                arguments(httpException(HttpStatus.UNAUTHORIZED, HttpHeaders.EMPTY),
+                        ERROR, LOG_GITHUB_REJECTED_TOKEN + ": status=401"),
+
+                arguments(httpException(HttpStatus.FORBIDDEN, HttpHeaders.EMPTY),
+                        ERROR, LOG_GITHUB_REJECTED_TOKEN + ": status=403"),
+
+                arguments(httpException(HttpStatus.FORBIDDEN,
+                        headers(Map.of(RATE_LIMIT_REMAINING_HEADER, "0"))),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403"),
+
+                arguments(httpException(HttpStatus.FORBIDDEN,
+                        headers(Map.of(HttpHeaders.RETRY_AFTER, "1797024695",
+                                RATE_LIMIT_REMAINING_HEADER, "4998"))),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=403"),
+
+                arguments(httpException(HttpStatus.FORBIDDEN,
+                                null),
+                        ERROR, LOG_GITHUB_REJECTED_TOKEN + ": status=403"),
+
+                arguments(httpException(HttpStatus.TOO_MANY_REQUESTS,
+                                null),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=429"),
+
+                arguments(httpException(HttpStatus.TOO_MANY_REQUESTS,
+                                headers(Map.of(HttpHeaders.RETRY_AFTER, "60"))),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": status=429, retryAfter=60"),
+
+                arguments(httpException(HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY),
+                        WARN, LOG_REMOTE_ERROR_STATUS + ": status=503"),
+
+                arguments(new ResourceAccessException(I_O_ERROR_ON_POST_REQUEST,
+                        new SocketTimeoutException(READ_TIMED_OUT)), WARN, LOG_GITHUB_UNREACHABLE
+                                + ": java.net.SocketTimeoutException: " + READ_TIMED_OUT),
+
+                arguments(getGraphQlRateLimitedException(),
+                        WARN, LOG_RATE_LIMIT_REACHED + ": graphql"),
+
+                arguments(getFieldAccessException_notGraphQlRateLimitedException(),
+                        WARN, LOG_UPSTREAM_FAILURE_GITHUB
+                                + ": org.springframework.graphql.client.FieldAccessException" ),
+
+                arguments(new RestClientException(UNEXPECTED_UPSTREAM_RESPONSE),
+                        WARN, LOG_UPSTREAM_FAILURE_GITHUB
+                                + ": org.springframework.web.client.RestClientException: " +
+                                UNEXPECTED_UPSTREAM_RESPONSE)
+                                );
     }
 
     @ExtendWith(OutputCaptureExtension.class)
     @ParameterizedTest
     @MethodSource("upstreamExceptions")
-    void getCalendar_upstreamExceptions_KnownUsername(Exception e, CapturedOutput logs) {
+    void getCalendar_upstreamExceptions_KnownUsername(
+            Exception e, String level, String expectedLine, CapturedOutput logs) {
         //given username
         String username = KNOWN_USERNAME;
 
@@ -267,11 +336,11 @@ class D3ControllerTest {
                 .isStrictlyEqualTo(new ClassPathResource(
                         "json/calendar_502_bad_gateway.json"));
 
-        assertThat(logs.getOut())
-                .contains(WARN, UPSTREAM_FAILURE_FROM_GIT_HUB_API + e.toString())
-                .doesNotContain("\tat ");   //no stack trace in INFO log
+        assertThat(logs.getOut().lines().filter(line -> line.contains(expectedLine)))
+                .singleElement(as(InstanceOfAssertFactories.STRING))
+                .contains(level);
 
-
+        assertThat(logs.getOut()).doesNotContain(STACK_DELIMITER);
         verify(service).getCalendarOutput(username);
     }
 

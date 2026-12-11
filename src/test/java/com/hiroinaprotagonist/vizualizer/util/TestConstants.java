@@ -1,9 +1,17 @@
 package com.hiroinaprotagonist.vizualizer.util;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class TestConstants {
     public static final String WARN = "WARN";
+    public static final String ERROR = "ERROR";
+
+    public static final String NOT_FOUND = "NOT_FOUND";
+    public static final String NOT_NOT_FOUND = "NOT_NOT_FOUND";
+
+    public static final List<String> USER_PATH = List.of("user");
+    public static final List<String> NOT_USER_PATH = List.of("not", "user");
 
     public static final String FRONTEND_ORIGIN = "https://frontend.example";
     public static final String NOT_FRONTEND_ORIGIN = "https://other.example";

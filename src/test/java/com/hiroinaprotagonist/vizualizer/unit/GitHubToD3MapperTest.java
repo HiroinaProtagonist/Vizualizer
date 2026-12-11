@@ -22,6 +22,30 @@ class GitHubToD3MapperTest {
     private final GitHubToD3Mapper mapper = new GitHubToD3Mapper();
 
     @Test
+    void d3Output_nullPoints_defensiveCopyEffective() {
+        //given
+        ContributionCalendar calendar = getContributionCalendar();
+        Long totalCommits = getCalendarTotalCommits(calendar.weeks().stream());
+        List<D3DataPoint> points = null;
+        int pointsInitialSize = 0;
+
+        D3Output output = D3Output.builder()
+                .points(points)
+                .build();
+
+        //when
+        D3DataPoint point = new D3DataPoint(10L, LocalDate.now());
+        points = List.of(point);
+
+        //then
+        assertThat(output.points()).isEqualTo(List.of());
+        assertThat(output.points()).hasSize(pointsInitialSize);
+        assertThat(points).hasSize(1);
+        assertThatThrownBy(() ->  output.points().add(point))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void d3Output_notNullPoints_defensiveCopyEffective() {
         //given
         ContributionCalendar calendar = getContributionCalendar();

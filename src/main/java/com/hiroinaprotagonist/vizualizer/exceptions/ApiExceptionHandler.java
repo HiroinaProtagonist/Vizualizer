@@ -1,10 +1,16 @@
 package com.hiroinaprotagonist.vizualizer.exceptions;
 
+import com.hiroinaprotagonist.vizualizer.util.ErrorMapHelper;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.graphql.client.ClientGraphQlResponse;
+import org.springframework.graphql.client.FieldAccessException;
 import org.springframework.graphql.client.GraphQlClientException;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -24,7 +30,17 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             = "Error retrieving commit data from upstream";
     public static final String UNEXPECTED_ERROR = "Unexpected error";
     public static final String UPSTREAM_FAILURE_DETAIL = "Upstream failure detail";
-    public static final String UPSTREAM_FAILURE_FROM_GIT_HUB_API = "Upstream failure from GitHub API ";
+
+    public static final String RATE_LIMITED_ERROR_TYPE = "RATE_LIMITED";
+
+    public static final String RATE_LIMIT_REMAINING_HEADER = "x-ratelimit-remaining";
+    public static final String RATE_LIMIT_RESET_HEADER = "x-ratelimit-reset";
+
+    public static final String LOG_RATE_LIMIT_REACHED = "GitHub rate limit reached";
+    public static final String LOG_GITHUB_UNREACHABLE = "GitHub unreachable";
+    public static final String LOG_UPSTREAM_FAILURE_GITHUB = "Upstream failure from GitHub API";
+    public static final String LOG_GITHUB_REJECTED_TOKEN = "GitHub rejected configured token";
+    public static final String LOG_REMOTE_ERROR_STATUS = "GitHub error received";
 
     //404 - @ExceptionHandler(NoResourceFoundException.class)
     @Override
@@ -52,11 +68,68 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //502
     @ExceptionHandler({GraphQlClientException.class, RestClientException.class})
     ProblemDetail upstreamError(Exception e) {
-        log.warn(UPSTREAM_FAILURE_FROM_GIT_HUB_API + "{}", e.toString());
-        log.debug(UPSTREAM_FAILURE_DETAIL, e);
+        logUpstreamFailure(e);
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
+    }
+
+    private static void logUpstreamFailure(Exception e) {
+        if (e instanceof HttpStatusCodeException http) {
+            //Any non-200 GitHub response: HttpClientErrorException-4xx
+            // or HttpServerErrorException-5xx
+            logHttpFailure(http);
+
+        } else if (e instanceof ResourceAccessException) {
+            //I/O failure, no HTTP response
+            log.warn(LOG_GITHUB_UNREACHABLE + ": {}",
+                    NestedExceptionUtils.getMostSpecificCause(e).toString());
+
+        } else if (e instanceof FieldAccessException f
+                && hasErrorType(f.getResponse(), RATE_LIMITED_ERROR_TYPE)) {
+            //Rate limit(GitHub GraphQL)-primary rate limit exceeded-200 w/error message
+            //https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api
+            log.warn(LOG_RATE_LIMIT_REACHED + ": graphql");
+
+        } else {
+            log.warn(LOG_UPSTREAM_FAILURE_GITHUB + ": {}", e.toString());
+
+        }
+
+        log.debug(UPSTREAM_FAILURE_DETAIL, e);
+    }
+
+    private static void logHttpFailure(HttpStatusCodeException http) {
+        HttpStatusCode statusCode = http.getStatusCode();
+        HttpHeaders headers = http.getResponseHeaders();
+
+        //403
+        if (isRateLimited(statusCode, headers)) {
+            log.warn(LOG_RATE_LIMIT_REACHED + ": status={}, retryAfter={}", statusCode.value(),
+                    headers == null ? null : headers.getFirst(HttpHeaders.RETRY_AFTER));
+
+        //401, 403 not rate limit
+        } else if (statusCode.isSameCodeAs(HttpStatus.UNAUTHORIZED)
+                || statusCode.isSameCodeAs(HttpStatus.FORBIDDEN)) {
+            log.error(LOG_GITHUB_REJECTED_TOKEN + ": status={}", statusCode.value());
+
+        } else {
+            log.warn(LOG_REMOTE_ERROR_STATUS + ": status={}", statusCode.value());
+        }
+    }
+
+    //403 from GitHub graphql - auth or rate limit exceeded secondary limit
+    //200 with error - rate limit exceeded primary limit
+    //https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api
+    private static boolean isRateLimited(HttpStatusCode statusCode, HttpHeaders headers) {
+        if (statusCode.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS)) { return true; }
+        return headers != null && (
+                "0".equals(headers.getFirst(RATE_LIMIT_REMAINING_HEADER))
+                        || headers.getFirst(HttpHeaders.RETRY_AFTER) != null);
+    }
+
+    private static boolean hasErrorType(ClientGraphQlResponse response, String type) {
+        return ErrorMapHelper.hasErrorType(response, type, null);
     }
 
     //404

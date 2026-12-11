@@ -1,12 +1,13 @@
 package com.hiroinaprotagonist.vizualizer.service;
 
+import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
+import com.hiroinaprotagonist.vizualizer.util.ErrorMapHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.graphql.client.ClientGraphQlResponse;
 import org.springframework.graphql.client.FieldAccessException;
 import org.springframework.graphql.client.HttpSyncGraphQlClient;
 import org.springframework.stereotype.Component;
-import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
 
 import java.util.List;
 import java.util.Map;
@@ -44,14 +45,6 @@ public class GitHubCommitsSource implements CommitsSource {
     }
 
     private static boolean usernameNotFound(ClientGraphQlResponse response) {
-        if (!(response.toMap().get("errors") instanceof List<?> errors)) {
-            return false;
-        }
-
-        //check for unknown username error - "errors":[ "type":"NOT_FOUND", "path": [ "user" ],
-        return errors.stream()
-                .anyMatch(e -> e instanceof Map<?, ?> error
-                        && NOT_FOUND.equals(error.get("type"))
-                        && USER_PATH.equals(error.get("path")));
+        return ErrorMapHelper.hasErrorType(response, NOT_FOUND, USER_PATH);
     }
 }

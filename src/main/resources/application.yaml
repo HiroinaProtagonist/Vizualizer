@@ -8,13 +8,18 @@ spring:
   cache:
     cache-names: calendar
     caffeine:
-      spec: maximumSize=10,expireAfterWrite=30m
+      spec: maximumSize=1,expireAfterWrite=30m
   web:
     error:
       include-exception: false
       include-message: never
       include-stacktrace: never
       include-binding-errors: never
+      whitelabel:
+        enabled: false
+  mvc:
+    problemdetails:
+      enabled: true
 
 #Application
 server:
@@ -24,6 +29,11 @@ server:
 management:
   server:
     port: 9098
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
   endpoint:
     health:
       probes:

@@ -72,8 +72,7 @@ class GitHubPropertiesTest {
     @Test
     void missingToken_failsAtStartup() {
         runner.withPropertyValues(
-                        CORRECT_GITHUB_URL_PROPERTY,
-                        COMMITS_GITHUB_TOKEN + "=${GITHUB_TOKEN_NOT_SET_TO_TEST_FAILURE:}")
+                        CORRECT_GITHUB_URL_PROPERTY)
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().isInstanceOf(BindValidationException.class));
     }
