@@ -53,6 +53,7 @@ class D3ControllerTest {
     public static final String UNEXPECTED_UPSTREAM_RESPONSE = "Unexpected upstream response";
     public static final String I_O_ERROR_ON_POST_REQUEST = "I/O error on POST request";
     public static final String READ_TIMED_OUT = "Read timed out";
+
     @Autowired
     private MockMvcTester mvc;
 
