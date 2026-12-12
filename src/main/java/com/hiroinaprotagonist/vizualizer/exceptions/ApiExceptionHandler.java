@@ -40,7 +40,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public static final String LOG_GITHUB_UNREACHABLE = "GitHub unreachable";
     public static final String LOG_UPSTREAM_FAILURE_GITHUB = "Upstream failure from GitHub API";
     public static final String LOG_GITHUB_REJECTED_TOKEN = "GitHub rejected configured token";
-    public static final String LOG_REMOTE_ERROR_STATUS = "GitHub error received";
+    public static final String LOG_GITHUB_ERROR_RECEIVED = "GitHub error received";
 
     //404 - @ExceptionHandler(NoResourceFoundException.class)
     @Override
@@ -114,7 +114,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             log.error(LOG_GITHUB_REJECTED_TOKEN + ": status={}", statusCode.value());
 
         } else {
-            log.warn(LOG_REMOTE_ERROR_STATUS + ": status={}", statusCode.value());
+            log.warn(LOG_GITHUB_ERROR_RECEIVED + ": status={}", statusCode.value());
         }
     }
 

@@ -295,7 +295,7 @@ class D3ControllerTest {
                         WARN, LOG_RATE_LIMIT_REACHED + ": status=429, retryAfter=60"),
 
                 arguments(httpException(HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY),
-                        WARN, LOG_REMOTE_ERROR_STATUS + ": status=503"),
+                        WARN, LOG_GITHUB_ERROR_RECEIVED + ": status=503"),
 
                 arguments(new ResourceAccessException(I_O_ERROR_ON_POST_REQUEST,
                         new SocketTimeoutException(READ_TIMED_OUT)), WARN, LOG_GITHUB_UNREACHABLE
