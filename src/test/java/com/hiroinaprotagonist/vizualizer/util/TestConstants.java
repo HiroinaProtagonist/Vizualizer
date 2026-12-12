@@ -28,20 +28,16 @@ public class TestConstants {
     public static final String INVALID_USERNAME_CODED_SEMICOLON = "invalid_username%3Bincluded";
     public static final String INVALID_PATH = "invalid/path";
 
-    public static final String GITHUB_URL = "https://api.github.com/graphql";
+    public static final String GITHUB_URL = "https://api.github.invalid/graphql";
     public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";
 
     public static final Long SAMPLE_COMMITS_VALUE = 5L;
 
-    public static final LocalDate OLDEST_DATE =
-            LocalDate.of(2025, 11, 16);
-
-    public static final LocalDate NEWEST_DATE =
-            LocalDate.of(2026, 11, 17);
+    public static final LocalDate OLDEST_DATE = LocalDate.of(2025, 11, 16);
+    public static final LocalDate NEWEST_DATE = LocalDate.of(2026, 11, 17);
 
     public static final Long OLDEST_DATE_POINTS = 15L;
     public static final Long NEWEST_DATE_POINTS = 9L;
-
     public static final Long TOTAL_COMMITS = 238L;
 
     public static final String BAD_CREDENTIALS = "Bad credentials";

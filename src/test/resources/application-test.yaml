@@ -2,6 +2,6 @@ commits:
   frontend:
     origins: https://frontend.example
   github:
-    url: https://api.github.com/graphql
+    url: https://api.github.invalid/graphql
     token: github_pat_TestTokenabc357
     username: HiroinaProtagonist
