@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator.RATE_LIMIT_REMAINING_PATH;
 import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.*;
-import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.CHECK_REQUESTED_USERNAME;
+import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.CHECK_USERNAME_CONFIG;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.hamcrest.Matchers.containsString;
@@ -174,8 +174,11 @@ class CalendarFlowIntegrationTest {
                 .bodyJson()
                 .extractingPath("$.detail").isEqualTo(UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
 
-        assertThat(logs.getOut().contains("No GitHub user " +
-                KNOWN_USERNAME + " found. " + CHECK_REQUESTED_USERNAME));
+        assertThat(logs.getOut().lines()
+                .filter(line -> line.contains("No GitHub user " +
+                KNOWN_USERNAME + " found. " + CHECK_USERNAME_CONFIG)))
+                .singleElement(as(InstanceOfAssertFactories.STRING))
+                .contains(WARN);
     }
 
     @Test

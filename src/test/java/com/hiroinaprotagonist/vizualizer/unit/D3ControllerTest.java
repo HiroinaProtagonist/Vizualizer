@@ -65,8 +65,6 @@ class D3ControllerTest {
     private static final String INTERNAL_DETAILS_TO_AVOID_LOG_LEAKING =
             "Internal details to avoid log leaking";
 
-    private static final String STACK_DELIMITER = "\tat ";
-
     private static HttpStatusCodeException httpException(HttpStatus status, HttpHeaders headers) {
         return status.is4xxClientError() ?
                 HttpClientErrorException.create(status, status.getReasonPhrase(),
@@ -74,7 +72,6 @@ class D3ControllerTest {
                 : HttpServerErrorException.create(status, status.getReasonPhrase(),
                 headers, new byte[0], StandardCharsets.UTF_8);
     }
-
 
     //Map - name, value
     private static HttpHeaders headers(Map<String, String> map) {

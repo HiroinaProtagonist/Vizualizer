@@ -4,9 +4,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class TestConstants {
-    public static final String WARN = "WARN";
-    public static final String ERROR = "ERROR";
-
     public static final String NOT_FOUND = "NOT_FOUND";
     public static final String NOT_NOT_FOUND = "NOT_NOT_FOUND";
 
@@ -47,4 +44,8 @@ public class TestConstants {
     public static final LocalDate LAST_UNSORTED_CALENDAR_DATE
             = LocalDate.of(2025, 11, 22);
 
+    public static final String WARN = "WARN";
+    public static final String ERROR = "ERROR";
+    public static final String DEBUG = "DEBUG";
+    public static final String STACK_DELIMITER = "\tat ";
 }

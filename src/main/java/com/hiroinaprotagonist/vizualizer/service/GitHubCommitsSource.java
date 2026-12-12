@@ -22,7 +22,7 @@ public class GitHubCommitsSource implements CommitsSource {
     public static final String USER_NAME_GRAPHQL_VAR = "userName";
     private static final String NOT_FOUND = "NOT_FOUND";
     private static final List<String> USER_PATH  = List.of("user");
-    public static final String CHECK_REQUESTED_USERNAME = "Check requested username";
+    public static final String CHECK_USERNAME_CONFIG = "Check configured allowed username";
 
     private final HttpSyncGraphQlClient graphQlClient;
 
@@ -38,7 +38,7 @@ public class GitHubCommitsSource implements CommitsSource {
 
         } catch (FieldAccessException e) {
             if (usernameNotFound(e.getResponse())) {
-                log.warn("No GitHub user {} found. " + CHECK_REQUESTED_USERNAME, username);
+                log.warn("No GitHub user {} found. " + CHECK_USERNAME_CONFIG, username);
                 return Optional.empty();
             }
             throw e;
