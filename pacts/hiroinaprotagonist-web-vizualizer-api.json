@@ -1,0 +1,205 @@
+{
+  "consumer": {
+    "name": "hiroinaprotagonist-web"
+  },
+  "interactions": [
+    {
+      "description": "a request for a valid username when backend fails with http error",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the backend encounters an http error"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/github/calendar/HiroinaProtagonist"
+      },
+      "response": {
+        "status": 502
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for a valid username when backend fails with unexpected error",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the backend encounters an unexpected error"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/github/calendar/HiroinaProtagonist"
+      },
+      "response": {
+        "status": 500
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for an invalid username",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the requested username is invalid"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/github/calendar/INVALID_USERNAME"
+      },
+      "response": {
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for an unconfigured username",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the requested username is not configured"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/github/calendar/UNKNOWN-USERNAME"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the contribution calendar",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the request is valid"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/github/calendar/HiroinaProtagonist"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "newest": {
+              "date": "2026-03-05",
+              "value": 3
+            },
+            "oldest": {
+              "date": "2026-03-05",
+              "value": 3
+            },
+            "points": [
+              {
+                "date": "2026-03-05",
+                "value": 3
+              }
+            ],
+            "totalCommits": 42
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.newest.date": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "format": "yyyy-MM-dd",
+                  "match": "date"
+                }
+              ]
+            },
+            "$.newest.value": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.oldest.date": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "format": "yyyy-MM-dd",
+                  "match": "date"
+                }
+              ]
+            },
+            "$.oldest.value": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.points": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.points[*].date": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "format": "yyyy-MM-dd",
+                  "match": "date"
+                }
+              ]
+            },
+            "$.points[*].value": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.totalCommits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "vizualizer-api"
+  }
+}

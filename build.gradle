@@ -49,8 +49,13 @@ dependencies {
 	testAnnotationProcessor "org.projectlombok:lombok"
 
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	testImplementation 'au.com.dius.pact.provider:spring7:4.7.7'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+tasks.withType(Test).configureEach {
+	systemProperty 'pact_do_not_track', 'true'
 }
