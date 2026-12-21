@@ -66,7 +66,7 @@ class VizualizerApiPactProviderTest {
     void target(PactVerificationContext context) {
         context.setTarget(new HttpTestTarget("localhost", port));
 
-        //currently just CALENDAR in name(s),
+        //clear all caches between interactions, cache name currently just CALENDAR
         cacheManager.getCacheNames().forEach(name ->
                 Objects.requireNonNull(cacheManager.getCache(name)).clear());
     }
@@ -85,27 +85,30 @@ class VizualizerApiPactProviderTest {
     @State("a valid and configured user has contributions")
     void successRequest_expectedUsername() {
         github.expect(requestTo(GITHUB_URL))
-                .andRespond(withSuccess(new ClassPathResource("json/GitHubSampleCommits.json"),
+                .andRespond(withSuccess(
+                        new ClassPathResource("json/GitHubSampleCommits.json"),
                         MediaType.APPLICATION_JSON));
     }
 
-    //502 - GitHub unavailable or error
+    //GitHub unavailable or GitHub error
     @State("GitHub returned an (http) exception")
-    void errorRequest_githubReturnsServerError() {
-        github.expect(requestTo(GITHUB_URL)).andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+    void errorRequest_502_githubReturnsServerError() {
+        github.expect(requestTo(GITHUB_URL))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
     }
 
-    //500 - API failure
+    //API failure
     @State("a backend failure occurred")
-    void errorRequest_unexpectedAPIError() {
-        doThrow(new IllegalStateException("Simulate internal failure")).when(source).fetch(any());
+    void errorRequest_500_unexpectedAPIError() {
+        doThrow(new IllegalStateException("Simulate internal failure"))
+                .when(source).fetch(any());
     }
 
-    //No setup needed-rejected by configured-username filter before remote call
+    //No setup needed: rejected by configured-username check in D3Service before remote call
     @State("the requested username is not configured")
-    void errorRequest_unknownUsername() {}
+    void errorRequest_404_unknownUsername() {}
 
-    //No setup needed-rejected by regex before remote call
+    //No setup needed: rejected by regex Pattern in D3Controller before remote call
     @State("the requested username is invalid")
-    void errorRequest_invalidUsername() {}
+    void errorRequest_400_invalidUsername() {}
 }
