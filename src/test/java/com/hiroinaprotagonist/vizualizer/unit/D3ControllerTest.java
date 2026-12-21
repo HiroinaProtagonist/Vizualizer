@@ -320,7 +320,7 @@ class D3ControllerTest {
     @ExtendWith(OutputCaptureExtension.class)
     @ParameterizedTest
     @MethodSource("upstreamExceptions")
-    void getCalendar_upstreamExceptions_KnownUsername(
+    void getCalendar_502_upstreamExceptions_KnownUsername(
             Exception e, String level, String expectedLine, CapturedOutput logs) {
         //given username
         String username = KNOWN_USERNAME;

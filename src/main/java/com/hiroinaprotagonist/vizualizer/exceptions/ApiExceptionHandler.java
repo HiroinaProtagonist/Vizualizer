@@ -74,7 +74,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
     }
 
-    //502
+    //all resolve to 502
     private static void logUpstreamFailure(Exception e) {
         if (e instanceof HttpStatusCodeException http) {
             //Any non-200 GitHub response: HttpClientErrorException-4xx
