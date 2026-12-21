@@ -52,6 +52,10 @@ dependencies {
 	testImplementation 'au.com.dius.pact.provider:spring7:4.7.7'
 }
 
+tasks.withType(Test).configureEach {
+	systemProperty 'pact_do_not_track', 'true'
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 	systemProperty 'pact.verifier.publishResults', System.getenv('CI') ? 'true' : 'false'
@@ -59,6 +63,25 @@ tasks.named('test') {
 	systemProperty 'pact.provider.branch', System.getenv('GIT_BRANCH') ?: 'local'
 }
 
-tasks.withType(Test).configureEach {
-	systemProperty 'pact_do_not_track', 'true'
+tasks.named('check') { dependsOn testing.suites.functionalTest }
+
+testing {
+	suites {
+		functionalTest(JvmTestSuite) {
+			useJUnitJupiter()
+			dependencies {
+				implementation 'org.assertj:assertj-core'
+				implementation 'com.jayway.jsonpath:json-path'
+			}
+			targets.configureEach {
+				testTask.configure {
+					def bootJar = tasks.named('bootJar')
+					dependsOn bootJar
+					systemProperty 'functional.jar',
+							bootJar.get().archiveFile.get().asFile.absolutePath
+					shouldRunAfter tasks.named('test')
+				}
+			}
+		}
+	}
 }
