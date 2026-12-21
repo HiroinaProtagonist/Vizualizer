@@ -7,7 +7,8 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
 import au.com.dius.pact.provider.spring.spring7.PactVerificationSpring7Provider;
-import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
+import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,41 +17,48 @@ import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockR
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.cache.CacheManager;
-import org.springframework.graphql.client.ClientGraphQlRequest;
-import org.springframework.graphql.client.ClientGraphQlResponse;
-import org.springframework.graphql.client.ClientResponseField;
-import org.springframework.graphql.client.FieldAccessException;
-import org.springframework.http.HttpHeaders;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.web.client.MockRestServiceServer;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
-import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
+import static com.hiroinaprotagonist.vizualizer.util.TestConstants.GITHUB_URL;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @Provider("vizualizer-api")
 @Consumer("hiroinaprotagonist-web")
 @PactFolder("pacts")
+//@PactBroker(url = "${PACT_BROKER_BASE_URL}",
+//    authentication = @PactBrokerAuth(token = "${PACT_BROKER_TOKEN}"),
+//    enablePendingPacts = "true",
+//    providerBranch = "${GIT_BRANCH:main}")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "management.server.port=0")
+        properties = "management.server.port=0")
 @AutoConfigureMockRestServiceServer
 @ActiveProfiles("test")
 class VizualizerApiPactProviderTest {
+//    @PactBrokerConsumerVersionSelectors
+//    static SelectorBuilder consumerVersions() {
+//        return new SelectorBuilder().mainBranch().deployedOrReleased();
+//    }
+
     @LocalServerPort
     private int port;
-    @MockitoBean
-    private GitHubCommitsSource source;
+
+    @Autowired
+    private MockRestServiceServer github;
+
+    @MockitoSpyBean
+    private CommitsSource source;
+
     @Autowired
     private CacheManager cacheManager;
 
@@ -58,10 +66,14 @@ class VizualizerApiPactProviderTest {
     void target(PactVerificationContext context) {
         context.setTarget(new HttpTestTarget("localhost", port));
 
-        //currently just CALENDAR,
-        // Objects.requireNonNull(cacheManager.getCache(CALENDAR)).clear();
+        //currently just CALENDAR in name(s),
         cacheManager.getCacheNames().forEach(name ->
                 Objects.requireNonNull(cacheManager.getCache(name)).clear());
+    }
+
+    @AfterEach
+    void verifyAllGitHubExpectationsMet() {
+        github.verify();
     }
 
     @TestTemplate
@@ -70,51 +82,30 @@ class VizualizerApiPactProviderTest {
         context.verifyInteraction();
     }
 
-    @State("the request is valid")
-    void successRequest_expectedUsername() throws IOException {
-        when(source.fetch(any())).thenReturn(Optional.ofNullable(getContributionCalendar()));
+    @State("a valid and configured user has contributions")
+    void successRequest_expectedUsername() {
+        github.expect(requestTo(GITHUB_URL))
+                .andRespond(withSuccess(new ClassPathResource("json/GitHubSampleCommits.json"),
+                        MediaType.APPLICATION_JSON));
     }
 
+    //502 - GitHub unavailable or error
+    @State("GitHub returned an (http) exception")
+    void errorRequest_githubReturnsServerError() {
+        github.expect(requestTo(GITHUB_URL)).andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+    }
+
+    //500 - API failure
+    @State("a backend failure occurred")
+    void errorRequest_unexpectedAPIError() {
+        doThrow(new IllegalStateException("Simulate internal failure")).when(source).fetch(any());
+    }
+
+    //No setup needed-rejected by configured-username filter before remote call
     @State("the requested username is not configured")
-    void errorRequest_unknownUsername() {
-//        PactClasses.GitHubError exception404
-//                = PactTestData.getException404(
-//                "NOT_FOUND",
-//                List.of("user"),
-//                "Could not resolve to a User with the login of UNKNOWN-USER.");
+    void errorRequest_unknownUsername() {}
 
-        when(source.fetch(any())).thenReturn(Optional.empty());
-    }
-
+    //No setup needed-rejected by regex before remote call
     @State("the requested username is invalid")
-    void errorRequest_invalidUsername() {
-        ClientGraphQlResponse response = mock(ClientGraphQlResponse.class);
-
-        when(response.toMap()).thenReturn(Map.of("errors",
-                List.of(Map.of("type", "NOT_FOUND",
-                        "path", List.of("user")))));
-
-        FieldAccessException exception = new FieldAccessException(
-                mock(ClientGraphQlRequest.class),
-                response,
-                mock(ClientResponseField.class));
-        when(source.fetch(any())).thenThrow(exception);
-    }
-
-    @State("the backend encounters an http error")
-    void errorRequest_httpExceptionError_Server() {
-        when(source.fetch(any())).thenThrow(
-                new HttpServerErrorException(HttpStatus.FORBIDDEN));
-    }
-
-//    @State("the backend encounters an http error")
-//    void errorRequest_httpExceptionError_Client() {
-//        when(source.fetch(any())).thenThrow(
-//                new HttpClientErrorException(HttpStatus.FORBIDDEN));
-//    }
-
-    @State("the backend encounters an unexpected error")
-    void errorRequest_unexpectedError() {
-        when(source.fetch(any())).thenThrow(new IllegalStateException());
-    }
+    void errorRequest_invalidUsername() {}
 }

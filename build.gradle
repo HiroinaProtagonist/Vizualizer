@@ -54,6 +54,9 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	systemProperty 'pact.verifier.publishResults', System.getenv('CI') ? 'true' : 'false'
+	systemProperty 'pact.provider.version', System.getenv('GIT_COMMIT') ?: 'local'
+	systemProperty 'pact.provider.branch', System.getenv('GIT_BRANCH') ?: 'local'
 }
 
 tasks.withType(Test).configureEach {
