@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.1.2'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'jacoco'
 }
 
 group = 'com.hiroinaprotagonist'
@@ -23,7 +24,6 @@ ext {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	implementation 'org.springframework.boot:spring-boot-starter-cache'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.graphql:spring-graphql'
@@ -57,13 +57,36 @@ tasks.withType(Test).configureEach {
 }
 
 tasks.named('test') {
+	doFirst {
+		if (System.getenv('CI') && !System.getenv('PACT_BROKER_BASE_URL')) {
+			throw new GradleException(
+					'CI run without PACT_BROKER_BASE_URL: Pact verification would be skipped')
+		}
+	}
+
 	useJUnitPlatform()
 	systemProperty 'pact.verifier.publishResults', System.getenv('CI') ? 'true' : 'false'
 	systemProperty 'pact.provider.version', System.getenv('GIT_COMMIT') ?: 'local'
 	systemProperty 'pact.provider.branch', System.getenv('GIT_BRANCH') ?: 'local'
 }
 
-tasks.named('check') { dependsOn testing.suites.functionalTest }
+tasks.named('check') {
+	dependsOn testing.suites.functionalTest
+	dependsOn jacocoTestCoverageVerification
+}
+
+jacocoTestReport {
+	dependsOn tasks.named('test')
+	reports { xml.required = true; html.required = true }
+}
+
+jacocoTestCoverageVerification {
+	violationRules {
+		rule {
+			limit { counter = 'BRANCH'; minimum = 100.00 }
+		}
+	}
+}
 
 testing {
 	suites {

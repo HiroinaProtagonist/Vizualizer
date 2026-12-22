@@ -11,6 +11,7 @@ import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
@@ -34,16 +35,17 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @Provider("vizualizer-api")
-@Consumer("hiroinaprotagonist-web")
 @PactFolder("pacts")
 //@PactBroker(url = "${PACT_BROKER_BASE_URL}",
 //    authentication = @PactBrokerAuth(token = "${PACT_BROKER_TOKEN}"),
 //    enablePendingPacts = "true",
-//    providerBranch = "${GIT_BRANCH:main}")
+//    providerBranch = "${GIT_BRANCH:main}") //"${pact.provider.branch}"
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "management.server.port=0")
 @AutoConfigureMockRestServiceServer
 @ActiveProfiles("test")
+@EnabledIfEnvironmentVariable(named = "PACT_BROKER_BASE_URL", matches = ".+",
+        disabledReason = "Configure Pact broker; set PACT_BROKER_BASE_URL and PACT_BROKER_TOKEN")
 class VizualizerApiPactProviderTest {
 //    @PactBrokerConsumerVersionSelectors
 //    static SelectorBuilder consumerVersions() {
