@@ -276,7 +276,7 @@ class D3ControllerTest {
 
                 arguments(httpException(HttpStatus.FORBIDDEN,
                                 headers(Map.of(HttpHeaders.RETRY_AFTER, "90",
-                                        RATE_LIMIT_REMAINING_HEADER, "0"))),
+                                        RATE_LIMIT_REMAINING_HEADER, "-1"))),
                         WARN, LOG_RATE_LIMIT_REACHED + ": status=403, retryAfter=90"),
 
                 arguments(httpException(HttpStatus.FORBIDDEN,
