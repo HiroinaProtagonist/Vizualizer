@@ -51,6 +51,12 @@ public class ApiFuncTest {
     void unknownUsername_404() throws Exception {
         HttpResponse<String> res = send("GET",
                 "/api/github/calendar/unknown-username");
+
+        assertThat(res.statusCode()).isEqualTo(404);
+        assertThat(res.headers().firstValue("Content-Type"))
+                .hasValue("application/problem+json");
+        assertThat(JsonPath.<String>read(res.body(), "$.detail"))
+                .isEqualTo("Unsupported GitHub username provided");
     }
 
     @Test
@@ -92,7 +98,7 @@ public class ApiFuncTest {
     void encodedSlash_rejected_noServerFingerprint() throws Exception {
         HttpResponse<String> res = send("GET", "/api/github/calendar/a%2Fb");
 
-        assertThat(res.statusCode()).isBetween(400, 404);
+        assertThat(res.statusCode()).isEqualTo(400);
         assertThat(res.body()).doesNotContainIgnoringCase("tomcat");
     }
 

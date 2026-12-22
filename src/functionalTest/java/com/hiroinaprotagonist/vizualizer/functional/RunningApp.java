@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 final class RunningApp implements AutoCloseable {
@@ -48,6 +49,9 @@ final class RunningApp implements AutoCloseable {
                 .directory(workDir.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(output.toFile());
+
+        String jar = Objects.requireNonNull(System.getProperty("functional.jar"),
+                "functional.jar is not set: run with ./gradlew functionalTest");
 
         Map<String, String> processEnv = processBuilder.environment();
         Map<String, String> keep = new HashMap<>();
