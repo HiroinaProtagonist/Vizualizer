@@ -48,8 +48,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             NoResourceFoundException e, HttpHeaders headers,
             HttpStatusCode statusCode, WebRequest request) {
         return handleExceptionInternal(e,
-                ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
-                        NO_RESOURCE_FOUND),
+                configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                        NO_RESOURCE_FOUND)),
                 headers, HttpStatus.NOT_FOUND, request);
     }
 
@@ -60,8 +60,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode statusCode, WebRequest request
     ) {
         return handleExceptionInternal(e,
-                ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                INVALID_FORMAT_PROVIDED_FOR_USERNAME),
+                configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                INVALID_FORMAT_PROVIDED_FOR_USERNAME)),
                 headers, HttpStatus.BAD_REQUEST, request);
     }
 
@@ -70,8 +70,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail upstreamError(Exception e) {
         logUpstreamFailure(e);
 
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM));
     }
 
     //all resolve to 502
@@ -136,16 +136,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //404
     @ExceptionHandler(UnknownUserException.class)
     ProblemDetail unknownUser(UnknownUserException e) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED));
     }
 
     //500 - catch all other exceptions and generate log
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpectedError(Exception e) {
         log.error("Unhandled exception", e);
-        return ProblemDetail.forStatusAndDetail(
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR
-        );
+        ));
+    }
+
+    private ProblemDetail configureProblemDetail(ProblemDetail problemDetail) {
+        problemDetail.setInstance(null);
+        return problemDetail;
     }
 }

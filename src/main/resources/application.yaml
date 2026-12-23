@@ -8,7 +8,7 @@ spring:
   cache:
     cache-names: calendar
     caffeine:
-      spec: maximumSize=1,expireAfterWrite=30m
+      spec: maximumSize=1,expireAfterWrite=30m,recordStats
   web:
     error:
       include-exception: false
@@ -29,6 +29,7 @@ server:
 management:
   server:
     port: 9098
+    address: 127.0.0.1
   endpoints:
     web:
       exposure:
@@ -40,14 +41,13 @@ management:
         enabled: true
       group:
         liveness:
-          include:
-            - livenessState
+          include: [livenessState]
+          additional-path: "server:/livez"
         readiness:
-          include:
-            - readinessState
+          include: [readinessState]
+          additional-path: "server:/readyz"
         github:
-          include:
-            - gitHub
+          include: [gitHub]
           show-details: never
       cache:
         time-to-live: 30s

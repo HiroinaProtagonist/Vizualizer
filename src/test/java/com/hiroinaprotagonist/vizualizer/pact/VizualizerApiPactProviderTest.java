@@ -44,8 +44,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
         properties = "management.server.port=0")
 @AutoConfigureMockRestServiceServer
 @ActiveProfiles("test")
-@EnabledIfEnvironmentVariable(named = "PACT_BROKER_BASE_URL", matches = ".+",
-        disabledReason = "Configure Pact broker; set PACT_BROKER_BASE_URL and PACT_BROKER_TOKEN")
+//@EnabledIfEnvironmentVariable(named = "PACT_BROKER_BASE_URL", matches = ".+",
+//        disabledReason = "Configure Pact broker; set PACT_BROKER_BASE_URL and PACT_BROKER_TOKEN")
 class VizualizerApiPactProviderTest {
 //    @PactBrokerConsumerVersionSelectors
 //    static SelectorBuilder consumerVersions() {
