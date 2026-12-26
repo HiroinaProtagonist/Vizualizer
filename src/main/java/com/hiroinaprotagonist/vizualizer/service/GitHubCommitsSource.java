@@ -2,7 +2,10 @@ package com.hiroinaprotagonist.vizualizer.service;
 
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest.ContributionCalendar;
 import com.hiroinaprotagonist.vizualizer.util.ErrorMapHelper;
-import lombok.RequiredArgsConstructor;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.retry.Retry;
+import io.github.resilience4j.retry.RetryRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.graphql.client.ClientGraphQlResponse;
 import org.springframework.graphql.client.FieldAccessException;
@@ -12,10 +15,10 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class GitHubCommitsSource implements CommitsSource {
     public static final String GITHUB_DOCUMENT_NAME = "github_commits";
     public static final String GITHUB_CALENDAR_PATH = "user.contributionsCollection.contributionCalendar";
@@ -23,11 +26,28 @@ public class GitHubCommitsSource implements CommitsSource {
     private static final String NOT_FOUND = "NOT_FOUND";
     private static final List<String> USER_PATH  = List.of("user");
     public static final String CHECK_USERNAME_CONFIG = "Check configured allowed username";
+    public static final String GITHUB_RESILIENCE4J_INSTANCE = "github";
 
     private final HttpSyncGraphQlClient graphQlClient;
+    private final Retry retry;
+    private final CircuitBreaker circuitBreaker;
+
+    public GitHubCommitsSource(HttpSyncGraphQlClient graphQlClient,
+                               RetryRegistry retries,
+                               CircuitBreakerRegistry breakers) {
+        this.graphQlClient = graphQlClient;
+        this.retry = retries.retry("github");
+        this.circuitBreaker = breakers.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE);
+    }
 
     @Override
     public Optional<ContributionCalendar> fetch(String username) {
+        Supplier<Optional<ContributionCalendar>> call = () -> doFetch(username);
+        return CircuitBreaker.decorateSupplier(circuitBreaker,
+                Retry.decorateSupplier(retry, call)).get();
+    }
+
+    private Optional<ContributionCalendar> doFetch(String username) {
 
         try {
             return Optional.ofNullable(graphQlClient

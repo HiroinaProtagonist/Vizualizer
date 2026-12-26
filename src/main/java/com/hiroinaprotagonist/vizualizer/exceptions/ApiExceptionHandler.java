@@ -1,6 +1,7 @@
 package com.hiroinaprotagonist.vizualizer.exceptions;
 
 import com.hiroinaprotagonist.vizualizer.util.ErrorMapHelper;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.graphql.client.ClientGraphQlResponse;
@@ -41,6 +42,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public static final String LOG_UPSTREAM_FAILURE_GITHUB = "Upstream failure from GitHub API";
     public static final String LOG_GITHUB_REJECTED_TOKEN = "GitHub rejected configured token";
     public static final String LOG_GITHUB_ERROR_RECEIVED = "GitHub error received";
+
+    public static final String LOG_GITHUB_CIRCUIT_OPEN = "GitHub circuit open; failing fast";
 
     //404 - @ExceptionHandler(NoResourceFoundException.class)
     @Override
@@ -152,5 +155,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private ProblemDetail configureProblemDetail(ProblemDetail problemDetail) {
         problemDetail.setInstance(null);
         return problemDetail;
+    }
+
+    //rate limiting, returns 502 error handling
+    @ExceptionHandler(CallNotPermittedException.class)
+    ProblemDetail handleCircuitOpen(CallNotPermittedException e) {
+        log.warn(LOG_GITHUB_CIRCUIT_OPEN);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM
+        ));
     }
 }

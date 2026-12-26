@@ -28,6 +28,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.graphql:spring-graphql'
 	implementation 'org.springframework.boot:spring-boot-starter-restclient'
+	implementation "io.github.resilience4j:resilience4j-spring-boot4:2.4.0"
 
 	// Source: https://mvnrepository.com/artifact/com.github.ben-manes.caffeine/caffeine
 	implementation "com.github.ben-manes.caffeine:caffeine"
