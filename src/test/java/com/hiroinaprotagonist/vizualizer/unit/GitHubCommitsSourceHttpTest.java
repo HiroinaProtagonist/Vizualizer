@@ -3,11 +3,18 @@ package com.hiroinaprotagonist.vizualizer.unit;
 import com.hiroinaprotagonist.vizualizer.model.input.GitHubRequest;
 import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
 import com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.retry.RetryConfig;
+import io.github.resilience4j.retry.RetryRegistry;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.graphql.client.FieldAccessException;
 import org.springframework.graphql.client.HttpSyncGraphQlClient;
@@ -21,10 +28,11 @@ import org.springframework.web.client.RestClient;
 
 import java.net.SocketTimeoutException;
 
+import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.LOG_GITHUB_CIRCUIT_OPEN;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
+import static com.hiroinaprotagonist.vizualizer.util.TestData.getContributionCalendar;
 import static com.hiroinaprotagonist.vizualizer.util.TestData.getFirstDay;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
@@ -38,14 +46,43 @@ class GitHubCommitsSourceHttpTest {
     @BeforeEach
     void setup() {
         RestClient.Builder builder = RestClient.builder().baseUrl(GITHUB_URL);
+        RetryRegistry retries = RetryRegistry.of(RetryConfig.custom().maxAttempts(1).build());
+        CircuitBreakerRegistry breakers = CircuitBreakerRegistry.ofDefaults();
         mockServer = MockRestServiceServer.bindTo(builder).build();
-        source = new GitHubCommitsSource(HttpSyncGraphQlClient.create(builder.build()));
+        source = new GitHubCommitsSource(
+                HttpSyncGraphQlClient.create(builder.build()), retries, breakers);
     }
 
     @AfterEach
     void verifyAllRequestsMade() {
         mockServer.verify();
     }
+
+//    @ExtendWith(OutputCaptureExtension.class)
+//    @Test
+//    void fetch_handleCircuitOpen(CapturedOutput logs) {
+//        //given
+//        mockServer.expect(requestTo(GITHUB_URL))
+//                .andExpect(method(HttpMethod.POST))
+//                .andRespond(withSuccess(
+//
+//                ))
+//        GitHubRequest.ContributionCalendar expected = getContributionCalendar();
+//        fetchGraphQL(KNOWN_USERNAME).thenReturn(expected);
+//
+//        //when
+//        //then
+//        assertThat(source.fetch(KNOWN_USERNAME)).contains(expected);
+//        assertThat(logs.getOut().status.);
+//        assertThat(logs.detail().);
+//
+//        assertThat(logs.getOut()
+//                .lines().filter(line -> line.contains(LOG_GITHUB_CIRCUIT_OPEN)))
+//                .singleElement(as(InstanceOfAssertFactories.STRING))
+//                .contains(WARN);
+//
+//        assertThat(source.fetch(KNOWN_USERNAME)).contains(expected);
+//    }
 
     //success
     @Test

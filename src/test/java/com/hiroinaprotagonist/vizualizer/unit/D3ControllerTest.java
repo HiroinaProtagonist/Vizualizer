@@ -4,6 +4,7 @@ import com.hiroinaprotagonist.vizualizer.controller.D3Controller;
 import com.hiroinaprotagonist.vizualizer.exceptions.UnknownUserException;
 import com.hiroinaprotagonist.vizualizer.model.output.D3Output;
 import com.hiroinaprotagonist.vizualizer.service.D3Service;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -313,7 +314,10 @@ class D3ControllerTest {
                 arguments(new RestClientException(UNEXPECTED_UPSTREAM_RESPONSE),
                         WARN, LOG_UPSTREAM_FAILURE_GITHUB
                                 + ": org.springframework.web.client.RestClientException: " +
-                                UNEXPECTED_UPSTREAM_RESPONSE)
+                                UNEXPECTED_UPSTREAM_RESPONSE),
+
+                arguments(mock(CallNotPermittedException.class),
+                        WARN, LOG_GITHUB_CIRCUIT_OPEN)
         );
     }
 
