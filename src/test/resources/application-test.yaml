@@ -4,7 +4,7 @@ resilience4j:
     instances:
       github:
         max-attempts: 1
-        wait-duration: 500ms
+        wait-duration: 10ms
         retry-exceptions:
           - org.springframework.web.client.ResourceAccessException
           - org.springframework.web.client.HttpServerErrorException

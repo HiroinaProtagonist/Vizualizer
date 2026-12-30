@@ -1,6 +1,5 @@
 package com.hiroinaprotagonist.vizualizer.integration;
 
-import com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator;
 import com.hiroinaprotagonist.vizualizer.service.CommitsSource;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -10,8 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.health.contributor.Health;
-import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -32,14 +29,12 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import java.util.Objects;
 
 import static com.hiroinaprotagonist.vizualizer.config.caching.CacheConfig.CALENDAR;
-import static com.hiroinaprotagonist.vizualizer.config.health.GitHubHealthIndicator.RATE_LIMIT_REMAINING_PATH;
 import static com.hiroinaprotagonist.vizualizer.exceptions.ApiExceptionHandler.*;
 import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.CHECK_USERNAME_CONFIG;
 import static com.hiroinaprotagonist.vizualizer.service.GitHubCommitsSource.GITHUB_RESILIENCE4J_INSTANCE;
 import static com.hiroinaprotagonist.vizualizer.util.TestConstants.*;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
@@ -73,13 +68,11 @@ class GitHubResilienceIntegrationTest {
     @BeforeEach
     void clearCalendarCacheResetCircuitBreaker() {
         Objects.requireNonNull(cacheManager.getCache(CALENDAR)).clear();
+        circuitBreakerRegistry.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE).reset();
     }
 
     @AfterEach
-    void allGitHubExpectationsMet() {
-        github.verify();
-        circuitBreakerRegistry.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE).reset();
-    }
+    void allGitHubExpectationsMet() { github.verify(); }
 
     private void callGitHubReturnSuccess(String jsonFile) {
         github.expect(requestTo(GITHUB_URL)).andRespond(withSuccess(
@@ -107,6 +100,8 @@ class GitHubResilienceIntegrationTest {
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         assertThat(circuitBreaker.getMetrics().getNumberOfSuccessfulCalls()).isEqualTo(1);
     }
+
+    //TODO add test, 200 after wait-duration-in-open-state recovers, override duration to 100ms
 
     @Test
     void twoFailingRequests(CapturedOutput logs) {

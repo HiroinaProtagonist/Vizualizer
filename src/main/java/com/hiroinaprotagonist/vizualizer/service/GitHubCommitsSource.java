@@ -36,7 +36,7 @@ public class GitHubCommitsSource implements CommitsSource {
                                RetryRegistry retries,
                                CircuitBreakerRegistry breakers) {
         this.graphQlClient = graphQlClient;
-        this.retry = retries.retry("github");
+        this.retry = retries.retry(GITHUB_RESILIENCE4J_INSTANCE);
         this.circuitBreaker = breakers.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE);
     }
 
