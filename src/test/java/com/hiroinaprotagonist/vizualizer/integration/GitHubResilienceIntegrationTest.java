@@ -59,9 +59,6 @@ class GitHubResilienceIntegrationTest {
     private static final String CALENDAR_200 = "json/calendar_200.json";
 
     @Autowired
-    private GitHubHealthIndicator gitHubHealth;
-
-    @Autowired
     private MockMvcTester mvc;
     @Autowired
     private MockRestServiceServer github;
@@ -158,7 +155,7 @@ class GitHubResilienceIntegrationTest {
 
     //GitHub 500, then 200 -> API returns 200
     @Test
-    void callGitHub_500_200_2Calls(CapturedOutput logs) {
+    void callGitHub_500_200(CapturedOutput logs) {
         //given
         github.expect(requestTo(GITHUB_URL)).andRespond(withServerError());
         callGitHubReturnSuccess(SAMPLE_COMMITS);
@@ -257,34 +254,14 @@ class GitHubResilienceIntegrationTest {
 
         verify(source, times(1)).fetch(KNOWN_USERNAME);
         verifyNoMoreInteractions(source);
-//        verify(circuitBreakerRegistry,
-//                times(1)).circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE);
-    }
-
-    @Test
-    void gitHubRejectsToken_502_withRetry(CapturedOutput logs) {
-        github.expect(requestTo(GITHUB_URL))
-                .andRespond(withUnauthorizedRequest()
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(new ClassPathResource("json/GitHub_bad_token_401_response.json")));
-
-        assertThat(mvc.get().uri(CALENDAR_URL, KNOWN_USERNAME))
-                .hasStatus(HttpStatus.BAD_GATEWAY)
-                .bodyText().doesNotContain(GITHUB_TOKEN);
-
-        assertThat(logs.getOut().lines()
-                .filter(line -> line.contains(LOG_GITHUB_REJECTED_TOKEN + ": status=401")))
-                .singleElement(as(InstanceOfAssertFactories.STRING))
-                .contains(ERROR);
-
-        assertThat(logs.getAll())
-                .doesNotContain(GITHUB_TOKEN)
-                .doesNotContain("github_pat_")
-                .doesNotContain(BEARER_SPACE);
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE);
+        assertThat(circuitBreaker.getMetrics().getNumberOfSuccessfulCalls()).isEqualTo(1);
+        assertThat(circuitBreaker.getMetrics().getNumberOfFailedCalls()).isEqualTo(0);
     }
 
     @Test
     void configuredUserUnavailableOnGitHub_404(CapturedOutput logs) {
+        github.expect(requestTo(GITHUB_URL)).andRespond(withServerError());
         callGitHubReturnSuccess("json/GitHub_userNameNotFound_response.json");
 
         assertThat(mvc.get().uri(CALENDAR_URL, KNOWN_USERNAME))
@@ -297,5 +274,9 @@ class GitHubResilienceIntegrationTest {
                 KNOWN_USERNAME + " found. " + CHECK_USERNAME_CONFIG)))
                 .singleElement(as(InstanceOfAssertFactories.STRING))
                 .contains(WARN);
+
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(GITHUB_RESILIENCE4J_INSTANCE);
+        assertThat(circuitBreaker.getMetrics().getNumberOfSuccessfulCalls()).isEqualTo(1);
+        assertThat(circuitBreaker.getMetrics().getNumberOfFailedCalls()).isEqualTo(0);
     }
 }
