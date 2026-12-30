@@ -1,3 +1,23 @@
+#rate limiting
+resilience4j:
+  retry:
+    instances:
+      github:
+        max-attempts: 1
+        wait-duration: 10ms
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  circuitbreaker:
+    instances:
+      github:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 1000
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 1
+
 commits:
   frontend:
     origins: https://frontend.example

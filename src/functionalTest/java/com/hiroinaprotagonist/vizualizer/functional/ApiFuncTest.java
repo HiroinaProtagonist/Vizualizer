@@ -130,6 +130,15 @@ public class ApiFuncTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"/readyz", "/livez"})
+    void probesOnApiPort_upEvenIfGitHubUnreachable_noDetails(String path) throws Exception {
+        HttpResponse<String> res = send("GET", path);
+
+        assertThat(res.statusCode()).isEqualTo(200);
+        assertThat(res.body()).isEqualTo("{\"status\":\"UP\"}");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"https://frontend.example", "https://other.example"})
     void corsPreflight_bothConfiguredOrigins_allowed(String origin) throws Exception {
         HttpResponse<String> res = send("OPTIONS",

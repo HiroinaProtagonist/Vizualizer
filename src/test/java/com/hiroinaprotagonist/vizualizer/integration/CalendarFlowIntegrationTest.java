@@ -80,7 +80,7 @@ class CalendarFlowIntegrationTest {
     void knownUser_200_githubReturnsCalendar() {
         github.expect(requestTo(GITHUB_URL))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + GITHUB_TOKEN))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, BEARER_GITHUB_TOKEN))
                 .andExpect(jsonPath("$.variables.userName").value(KNOWN_USERNAME))
                 .andRespond(withSuccess(
                         new ClassPathResource(SAMPLE_COMMITS), MediaType.APPLICATION_JSON));
@@ -162,7 +162,7 @@ class CalendarFlowIntegrationTest {
         assertThat(logs.getAll())
                 .doesNotContain(GITHUB_TOKEN)
                 .doesNotContain("github_pat_")
-                .doesNotContain("Bearer ");
+                .doesNotContain(BEARER_SPACE);
     }
 
     @Test

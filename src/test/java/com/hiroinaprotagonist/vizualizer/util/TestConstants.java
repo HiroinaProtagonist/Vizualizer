@@ -27,6 +27,8 @@ public class TestConstants {
 
     public static final String GITHUB_URL = "https://api.github.invalid/graphql";
     public static final String GITHUB_TOKEN = "github_pat_TestTokenabc357";
+    public static final String BEARER_SPACE = "Bearer ";
+    public static final String BEARER_GITHUB_TOKEN = BEARER_SPACE + GITHUB_TOKEN;
 
     public static final Long SAMPLE_COMMITS_VALUE = 5L;
 

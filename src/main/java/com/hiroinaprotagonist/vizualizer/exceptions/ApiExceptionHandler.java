@@ -1,6 +1,7 @@
 package com.hiroinaprotagonist.vizualizer.exceptions;
 
 import com.hiroinaprotagonist.vizualizer.util.ErrorMapHelper;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.graphql.client.ClientGraphQlResponse;
@@ -42,14 +43,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public static final String LOG_GITHUB_REJECTED_TOKEN = "GitHub rejected configured token";
     public static final String LOG_GITHUB_ERROR_RECEIVED = "GitHub error received";
 
+    public static final String LOG_GITHUB_CIRCUIT_OPEN = "GitHub circuit open; failing fast";
+
     //404 - @ExceptionHandler(NoResourceFoundException.class)
     @Override
     protected ResponseEntity<Object> handleNoResourceFoundException(
             NoResourceFoundException e, HttpHeaders headers,
             HttpStatusCode statusCode, WebRequest request) {
         return handleExceptionInternal(e,
-                ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
-                        NO_RESOURCE_FOUND),
+                configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                        NO_RESOURCE_FOUND)),
                 headers, HttpStatus.NOT_FOUND, request);
     }
 
@@ -60,8 +63,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode statusCode, WebRequest request
     ) {
         return handleExceptionInternal(e,
-                ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                INVALID_FORMAT_PROVIDED_FOR_USERNAME),
+                configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                INVALID_FORMAT_PROVIDED_FOR_USERNAME)),
                 headers, HttpStatus.BAD_REQUEST, request);
     }
 
@@ -70,8 +73,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail upstreamError(Exception e) {
         logUpstreamFailure(e);
 
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM));
     }
 
     //all resolve to 502
@@ -136,16 +139,30 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     //404
     @ExceptionHandler(UnknownUserException.class)
     ProblemDetail unknownUser(UnknownUserException e) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, UNSUPPORTED_GITHUB_USERNAME_PROVIDED));
     }
 
     //500 - catch all other exceptions and generate log
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpectedError(Exception e) {
         log.error("Unhandled exception", e);
-        return ProblemDetail.forStatusAndDetail(
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR
-        );
+        ));
+    }
+
+    private ProblemDetail configureProblemDetail(ProblemDetail problemDetail) {
+        problemDetail.setInstance(null);
+        return problemDetail;
+    }
+
+    //rate limiting, returns 502 error handling
+    @ExceptionHandler(CallNotPermittedException.class)
+    ProblemDetail handleCircuitOpen(CallNotPermittedException e) {
+        log.warn(LOG_GITHUB_CIRCUIT_OPEN);
+        return configureProblemDetail(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                ERROR_RETRIEVING_COMMIT_DATA_FROM_UPSTREAM
+        ));
     }
 }
