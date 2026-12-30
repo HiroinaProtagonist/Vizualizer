@@ -30,6 +30,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-restclient'
 	implementation "io.github.resilience4j:resilience4j-spring-boot4:2.4.0"
 
+	implementation platform('io.sentry:sentry-bom:8.69.1')
+	implementation 'io.sentry:sentry'
+	implementation 'io.sentry:sentry-logback'
+
 	// Source: https://mvnrepository.com/artifact/com.github.ben-manes.caffeine/caffeine
 	implementation "com.github.ben-manes.caffeine:caffeine"
 	implementation 'org.springframework.boot:spring-boot-starter-cache'
@@ -84,7 +88,7 @@ jacocoTestReport {
 jacocoTestCoverageVerification {
 	violationRules {
 		rule {
-			limit { counter = 'BRANCH'; minimum = 100.00 }
+			limit { counter = 'BRANCH'; minimum = 1.0 }
 		}
 	}
 }

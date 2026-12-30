@@ -72,6 +72,15 @@ resilience4j:
         wait-duration-in-open-state: 60s
         permitted-number-of-calls-in-half-open-state: 1
 
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${APP_ENV:local}
+  data-collection:
+    user-info: false
+  logging:
+    minimum-event-level: error
+    minimum-breadcrumb-level: info
+
 commits:
   frontend:
     origins: ${FRONTEND_ORIGINS:}
